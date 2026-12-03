@@ -5,7 +5,7 @@ import { Container } from '../components/ui/Container';
 import { buttonClasses } from '../components/ui/buttonStyles';
 
 export default function NotFoundPage({ title = 'Page not found' }: { title?: string }) {
-  useDocumentMeta(title);
+  useDocumentMeta(title, null, { noindex: true });
   return (
     <Container className="grid min-h-[60vh] place-items-center py-16 text-center">
       <div>

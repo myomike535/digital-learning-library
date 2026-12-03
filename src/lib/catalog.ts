@@ -5,6 +5,7 @@ import rawPaths from '../data/learning-paths.json';
 import type { Book, Category, Course, LearningPath } from '../types/book';
 import { toDownloadUrl } from './links';
 import { sortBooks } from './query';
+import { volumeEdition } from './seo';
 import { formatIssue, validateCatalog, validateCourses, validateLearningPaths } from './validate';
 
 // The build already refuses an invalid catalog (`npm run validate`). At runtime we
@@ -89,8 +90,5 @@ export function getPracticalZipUrl(book: Book): string | null {
 
 /** "VOL. 01 · Illustrated Edition" — only the parts that exist. */
 export function formatVolumeEdition(book: Book): string | null {
-  const parts: string[] = [];
-  if (book.volume !== null) parts.push(`VOL. ${String(book.volume).padStart(2, '0')}`);
-  if (book.edition) parts.push(book.edition);
-  return parts.length ? parts.join(' · ') : null;
+  return volumeEdition(book);
 }

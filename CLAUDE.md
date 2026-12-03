@@ -17,7 +17,7 @@ Full plan and roadmap: [PLAN.md](PLAN.md). Read it before starting any step.
 ## Commands
 ```bash
 npm run dev        # Vite dev server
-npm run build      # validate catalog → tsc -b → vite build (must be clean)
+npm run build      # validate catalog → tsc -b → vite build → prerender pages, robots.txt, sitemap.xml (must be clean)
 npm run lint       # ESLint
 npm run test       # Vitest (run mode)
 npm run validate   # validate src/data/*.json only
@@ -32,7 +32,7 @@ npm reaches the registry through the local proxy `http://127.0.0.1:8118` (env `H
 - All brand text, mission, social links, contact and production URL live **only** in `src/config/site.ts`.
 - Content data: `books.json`, `categories.json`, `learning-paths.json`, `courses.json` — all validated by `lib/validate.ts` + `npm run validate`.
 - Adding a book = editing `src/data/books.json` only (plus optionally dropping `public/covers/<slug>.webp`). User guide: [docs/ADDING_BOOKS.md](docs/ADDING_BOOKS.md).
-- `lib/validate.ts`, `lib/links.ts`, `lib/categoryIcons.ts` are also run by Node (`scripts/validate-catalog.ts`, type stripping): keep them dependency-free, use explicit `.ts` relative imports, `import type` for types, no enums/namespaces.
+- `lib/validate.ts`, `lib/links.ts`, `lib/categoryIcons.ts`, `lib/seo.ts` and `config/site.ts` are also run by Node (`scripts/validate-catalog.ts`, `scripts/prerender.ts`, type stripping): keep them dependency-free, use explicit `.ts` relative imports, `import type` for types, no enums/namespaces.
 - When the `Book` interface changes, update `BOOK_KEYS` + rules in `lib/validate.ts`, the templates in `docs/ADDING_BOOKS.md`, and every entry in `books.json`.
 
 ## Data integrity — hard rules

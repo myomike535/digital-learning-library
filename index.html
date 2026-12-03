@@ -3,28 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--seo:start-->
     <title>Myo’ Learning Lab — Digital Learning Library</title>
-    <meta
-      name="description"
-      content="One Library. Unlimited Learning. Free and premium IT handbooks, practical source code, and short video courses."
-    />
+    <meta name="description" content="One Library. Unlimited Learning. Free and premium IT handbooks, practical source code, and short video courses." />
+    <meta property="og:site_name" content="Myo’ Learning Lab" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Myo’ Learning Lab — Digital Learning Library" />
+    <meta property="og:description" content="One Library. Unlimited Learning. Free and premium IT handbooks, practical source code, and short video courses." />
+    <meta property="og:image" content="/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--seo:end-->
     <meta name="theme-color" content="#070d1a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/noto-myanmar.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Apply the saved/system theme before first paint (no light/dark flash). -->
-    <script>
-      (function () {
-        var theme = 'dark';
-        try {
-          var prefs = JSON.parse(localStorage.getItem('mll:prefs:v1') || '{}');
-          if (prefs.theme === 'light' || prefs.theme === 'dark') theme = prefs.theme;
-          else if (window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
-        } catch (e) {}
-        var root = document.documentElement;
-        root.classList.toggle('dark', theme === 'dark');
-        root.style.colorScheme = theme;
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

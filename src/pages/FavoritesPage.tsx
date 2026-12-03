@@ -10,7 +10,7 @@ import { Container } from '../components/ui/Container';
 import { buttonClasses } from '../components/ui/buttonStyles';
 
 export default function FavoritesPage() {
-  useDocumentMeta('Saved books', 'Books you saved in the Myo’ Learning Lab library.');
+  useDocumentMeta('Saved books', 'Books you saved in the Myo’ Learning Lab library.', { noindex: true });
   const { favoriteIds } = useFavorites();
   // Catalog order keeps the page stable as books are saved/removed.
   const saved = books.filter((b) => favoriteIds.has(b.id));
