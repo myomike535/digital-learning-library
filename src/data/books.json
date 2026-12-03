@@ -1,0 +1,286 @@
+[
+  {
+    "id": "oop-concept-mastery-v1",
+    "slug": "oop-concept-mastery-vol-01",
+    "title": "OOP Concept Mastery",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "oop",
+    "tags": [
+      "oop",
+      "object-oriented",
+      "classes"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": 1,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": true,
+    "learningObjectives": []
+  },
+  {
+    "id": "api-sdk-concept-mastery-v1",
+    "slug": "api-sdk-concept-mastery-vol-01",
+    "title": "API & SDK Concept Mastery",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "api",
+    "tags": [
+      "api",
+      "sdk",
+      "integration"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": 1,
+    "edition": "Illustrated Edition",
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": true,
+    "learningObjectives": []
+  },
+  {
+    "id": "sql-complete-handbook",
+    "slug": "sql-complete-handbook",
+    "title": "SQL Complete Handbook",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "database",
+    "tags": [
+      "sql",
+      "database"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": null,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": false,
+    "learningObjectives": []
+  },
+  {
+    "id": "json-api-fundamentals",
+    "slug": "json-api-fundamentals",
+    "title": "JSON & API Fundamentals",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "api",
+    "tags": [
+      "json",
+      "api"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": null,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": false,
+    "learningObjectives": []
+  },
+  {
+    "id": "tailwind-css-v4-handbook",
+    "slug": "tailwind-css-v4-handbook",
+    "title": "Tailwind CSS v4 Handbook",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "frontend",
+    "tags": [
+      "tailwind",
+      "css",
+      "frontend"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": null,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": false,
+    "learningObjectives": []
+  },
+  {
+    "id": "mobile-app-release-handbook",
+    "slug": "mobile-app-release-handbook",
+    "title": "Mobile App Release Handbook",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "mobile",
+    "tags": [
+      "mobile",
+      "release",
+      "app-store"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": null,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": false,
+    "learningObjectives": []
+  },
+  {
+    "id": "devops-engineering-handbook",
+    "slug": "devops-engineering-handbook",
+    "title": "DevOps Engineering Handbook",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "devops",
+    "tags": [
+      "devops",
+      "ci-cd"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": null,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": false,
+    "learningObjectives": []
+  },
+  {
+    "id": "vibe-coding-handbook",
+    "slug": "vibe-coding-handbook",
+    "title": "Vibe Coding Handbook",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "ai-assisted-dev",
+    "tags": [
+      "vibe-coding",
+      "ai"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": null,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "published",
+    "publishedAt": null,
+    "featured": false,
+    "learningObjectives": []
+  },
+  {
+    "id": "oop-advanced-concepts-v2",
+    "slug": "oop-advanced-concepts-vol-02",
+    "title": "OOP Advanced Concepts",
+    "subtitle": null,
+    "description": {
+      "en": null,
+      "my": null
+    },
+    "category": "oop",
+    "tags": [
+      "oop",
+      "object-oriented",
+      "advanced"
+    ],
+    "difficulty": null,
+    "author": null,
+    "volume": 2,
+    "edition": null,
+    "pageCount": null,
+    "lessonCount": null,
+    "coverImage": null,
+    "previewUrl": null,
+    "downloadUrl": null,
+    "practicalZipUrl": null,
+    "videoUrl": null,
+    "accessType": "free",
+    "status": "coming-soon",
+    "publishedAt": null,
+    "featured": false,
+    "learningObjectives": []
+  }
+]

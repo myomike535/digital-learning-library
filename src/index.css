@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+/* Dark mode is driven by the `dark` class on <html> (set before paint in index.html). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Burmese glyphs only — unicode-range keeps Latin text on the system UI font. */
+@font-face {
+  font-family: 'Noto Sans Myanmar';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/noto-myanmar.woff2') format('woff2');
+  unicode-range: U+1000-109F, U+200C-200D, U+25CC, U+A92E, U+A9E0-A9FE, U+AA60-AA7F;
+}
+
+/* ---------- Theme tokens (light first, dark overrides) ---------- */
+:root {
+  --bg: #f5f7fc;
+  --surface: #ffffff;
+  --surface-2: #eef2f9;
+  --line: rgb(15 23 42 / 0.1);
+  --ink: #0b1220;
+  --muted: #475569;
+  --accent-blue: #1d4ed8;
+  --accent-purple: #7c3aed;
+  --accent-cyan: #0e7490;
+  --focus: #2563eb;
+}
+
+.dark {
+  --bg: #070d1a;
+  --surface: #0e1729;
+  --surface-2: #15213a;
+  --line: rgb(148 163 184 / 0.16);
+  --ink: #e6edf7;
+  --muted: #9fb0c8;
+  --accent-blue: #60a5fa;
+  --accent-purple: #c084fc;
+  --accent-cyan: #22d3ee;
+  --focus: #22d3ee;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-cyan: var(--accent-cyan);
+}
+
+@theme {
+  /* Fixed brand colours (same in both themes) for gradients and covers. */
+  --color-brand-navy: #0b1220;
+  --color-brand-blue: #3b82f6;
+  --color-brand-purple: #a855f7;
+  --color-brand-cyan: #22d3ee;
+
+  --font-sans:
+    'Noto Sans Myanmar', ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Myanmar Text', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+
+  --animate-fade-up: fade-up 0.5s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem; /* sticky navbar */
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    min-height: 100dvh;
+  }
+
+  /* Stacked Myanmar diacritics need extra line-height. */
+  :lang(my) {
+    line-height: 1.9;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent-purple) 35%, transparent);
+  }
+}
+
+@layer components {
+  /* Translucent "glass" surface — used only for the navbar and hero panels. */
+  .glass {
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .text-gradient {
+    /* Theme-aware stops so large gradient headings keep contrast in light mode too. */
+    background: linear-gradient(
+      100deg,
+      var(--accent-blue),
+      var(--accent-purple) 55%,
+      var(--accent-cyan)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

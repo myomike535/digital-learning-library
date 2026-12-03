@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Myo’ Learning Lab — Digital Learning Library</title>
+    <meta
+      name="description"
+      content="One Library. Unlimited Learning. Free and premium IT handbooks, practical source code, and short video courses."
+    />
+    <meta name="theme-color" content="#070d1a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/noto-myanmar.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Apply the saved/system theme before first paint (no light/dark flash). -->
+    <script>
+      (function () {
+        var theme = 'dark';
+        try {
+          var prefs = JSON.parse(localStorage.getItem('mll:prefs:v1') || '{}');
+          if (prefs.theme === 'light' || prefs.theme === 'dark') theme = prefs.theme;
+          else if (window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+        } catch (e) {}
+        var root = document.documentElement;
+        root.classList.toggle('dark', theme === 'dark');
+        root.style.colorScheme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Myo’ Learning Lab needs JavaScript enabled to browse the library.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
