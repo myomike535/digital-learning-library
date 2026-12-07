@@ -19,13 +19,13 @@ const DRIVE = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharin
 
 describe('catalog data layer', () => {
   it('loads the validated catalog', () => {
-    expect(books).toHaveLength(9);
+    expect(books).toHaveLength(12);
     expect(categories.length).toBeGreaterThan(0);
     expect(Object.isFrozen(books)).toBe(true);
   });
 
   it('finds books by slug', () => {
-    expect(getBookBySlug('sql-complete-handbook')?.title).toBe('SQL Complete Handbook');
+    expect(getBookBySlug('sql-handbook')?.title).toBe('SQL Handbook');
     expect(getBookBySlug('nope')).toBeUndefined();
   });
 

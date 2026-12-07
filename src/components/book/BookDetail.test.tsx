@@ -14,7 +14,8 @@ const VIDEO = 'https://www.youtube.com/watch?v=abc';
 const NO_CONTACT: SiteConfig['contact'] = { email: null, facebook: null, telegram: null };
 
 // Fixtures reuse a real id so favorites resolve against the catalog.
-const base = getBookBySlug('sql-complete-handbook')!;
+// Real catalog entry with its links removed, so each test adds only what it needs.
+const base: Book = { ...getBookBySlug('sql-handbook')!, previewUrl: null, downloadUrl: null };
 const book = (overrides: Partial<Book>): Book => ({ ...base, ...overrides });
 
 const FULL = book({
@@ -64,7 +65,7 @@ describe('free, published book with every field', () => {
 
   it('shows metadata, both descriptions, learning objectives and tag links', () => {
     renderDetail(FULL);
-    expect(screen.getByRole('heading', { level: 1, name: 'SQL Complete Handbook' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'SQL Handbook' })).toBeInTheDocument();
     expect(screen.getByText('SQL အကြောင်း')).toHaveAttribute('lang', 'my');
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText('120')).toBeInTheDocument();
@@ -81,7 +82,7 @@ describe('free, published book with every field', () => {
     expect(within(preview).getAllByRole('link', { name: /open (the )?pdf/i })[0]).toHaveAttribute('href', `https://drive.google.com/file/d/${ID}/view`);
 
     await user.click(within(preview).getByRole('button', { name: 'Load preview' }));
-    const frame = within(preview).getByTitle('PDF preview: SQL Complete Handbook');
+    const frame = within(preview).getByTitle('PDF preview: SQL Handbook');
     expect(frame).toHaveAttribute('src', `https://drive.google.com/file/d/${ID}/preview`);
     expect(frame).toHaveAttribute('sandbox');
   });
@@ -120,7 +121,7 @@ describe('premium book', () => {
   it('never shows download links, and shows an inquiry action instead', () => {
     renderDetail(premium, { email: 'hello@example.com', facebook: 'https://www.facebook.com/example', telegram: null });
     expect(screen.queryByRole('link', { name: /download|source code/i })).not.toBeInTheDocument();
-    expect(link(/ask about this book/i)).toHaveAttribute('href', 'mailto:hello@example.com?subject=Premium%20inquiry%3A%20SQL%20Complete%20Handbook');
+    expect(link(/ask about this book/i)).toHaveAttribute('href', 'mailto:hello@example.com?subject=Premium%20inquiry%3A%20SQL%20Handbook');
     expect(link(/message on facebook/i)).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.queryByRole('link', { name: /telegram/i })).not.toBeInTheDocument();
   });

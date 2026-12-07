@@ -47,7 +47,7 @@ describe('app smoke tests', () => {
   it('filters the catalog page from the URL query', async () => {
     renderAt('/books?q=sql');
     expect(await screen.findByRole('heading', { level: 1, name: 'The library' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'SQL Complete Handbook' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'SQL Handbook' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Vibe Coding Handbook' })).not.toBeInTheDocument();
   });
 
@@ -62,8 +62,12 @@ describe('app smoke tests', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Book not found' })).toBeInTheDocument();
   });
 
-  it('never renders a download link for books without a URL', () => {
+  it('only renders download links for books that have a PDF', () => {
     renderAt('/');
-    expect(screen.queryByRole('link', { name: /download/i })).not.toBeInTheDocument();
+    const labels = screen.queryAllByRole('link', { name: /^Download / }).map((a) => a.getAttribute('aria-label'));
+    expect(labels.length).toBeGreaterThan(0);
+    for (const title of ['OOP Concept Mastery', 'Vibe Coding Handbook', 'OOP Advanced Concepts']) {
+      expect(labels).not.toContain(`Download ${title} (PDF, opens in new tab)`);
+    }
   });
 });

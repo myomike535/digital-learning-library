@@ -30,25 +30,25 @@ const location = () => screen.getByTestId('location').textContent;
 const resultCount = () => screen.getByText(/books? (of \d+)?$/, { selector: 'p[aria-live]' }).textContent;
 
 describe('catalog page', () => {
-  it('lists all 9 books, newest first by default (coming soon last)', async () => {
+  it('lists all 12 books, newest first by default (coming soon last)', async () => {
     await renderCatalog();
     const titles = bookTitles();
-    expect(titles).toHaveLength(9);
+    expect(titles).toHaveLength(12);
     expect(titles.at(-1)).toBe('OOP Advanced Concepts');
   });
 
   it('searches as you type and writes the search to the URL', async () => {
     const user = await renderCatalog();
     await user.type(screen.getByRole('searchbox', { name: 'Search the library' }), 'sql');
-    expect(bookTitles()).toEqual(['SQL Complete Handbook']);
+    expect(bookTitles()).toEqual(['SQL JOINs Concept Mastery', 'SQL Handbook']);
     expect(location()).toBe('/books?q=sql');
-    expect(resultCount()).toBe('1 book of 9');
+    expect(resultCount()).toBe('2 books of 12');
   });
 
   it('clears the search with the clear button and with Escape', async () => {
     const user = await renderCatalog('/books?q=sql');
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
-    expect(bookTitles()).toHaveLength(9);
+    expect(bookTitles()).toHaveLength(12);
 
     const input = screen.getByRole('searchbox');
     await user.type(input, 'oop');
@@ -59,9 +59,9 @@ describe('catalog page', () => {
   it('combines search with a category chip', async () => {
     const user = await renderCatalog();
     await user.type(screen.getByRole('searchbox'), 'concept');
-    expect(bookTitles()).toHaveLength(3);
+    expect(bookTitles()).toHaveLength(5);
     await user.click(screen.getByRole('button', { name: 'Object-Oriented Programming' }));
-    expect(bookTitles()).toEqual(['OOP Concept Mastery', 'OOP Advanced Concepts']);
+    expect(bookTitles()).toEqual(['Python OOP Concept Handbook', 'OOP Concept Mastery', 'OOP Advanced Concepts']);
     expect(location()).toBe('/books?q=concept&category=oop');
   });
 
@@ -94,22 +94,22 @@ describe('catalog page', () => {
     const user = await renderCatalog('/books?q=zzzz&category=oop&sort=title');
     expect(screen.getByText('No books match your search')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /reset filters/i }));
-    expect(bookTitles()).toHaveLength(9);
+    expect(bookTitles()).toHaveLength(12);
     expect(location()).toBe('/books?sort=title'); // sort order is kept
   });
 
   it('saves favorites to localStorage and filters to saved books', async () => {
     const user = await renderCatalog();
-    const save = screen.getByRole('button', { name: 'Save SQL Complete Handbook' });
+    const save = screen.getByRole('button', { name: 'Save SQL Handbook' });
     expect(save).toHaveAttribute('aria-pressed', 'false');
     await user.click(save);
 
-    expect(screen.getByRole('button', { name: 'Remove SQL Complete Handbook from saved books' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Remove SQL Handbook from saved books' })).toHaveAttribute('aria-pressed', 'true');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites)!)).toEqual(['sql-complete-handbook']);
     expect(location()).toBe('/books'); // clicking the heart doesn't open the book
 
     await user.click(screen.getByRole('button', { name: /^Saved only/ }));
-    expect(bookTitles()).toEqual(['SQL Complete Handbook']);
+    expect(bookTitles()).toEqual(['SQL Handbook']);
   });
 
   it('explains how to save when "Saved only" has nothing', async () => {
@@ -142,8 +142,22 @@ describe('catalog page', () => {
     expect(chips.at(-1)).toHaveFocus();
   });
 
-  it('never shows a download link when no book has a download URL', async () => {
+  it('shows safe direct-download links only for books that have a PDF', async () => {
     await renderCatalog();
-    expect(screen.queryByRole('link', { name: /download/i })).not.toBeInTheDocument();
+    const downloads = screen.getAllByRole('link', { name: /^Download / });
+    const expected = [
+      'ChatGPT for Designers',
+      'DevOps Engineering Handbook',
+      'JSON & API Fundamentals',
+      'Python OOP Concept Handbook',
+      'SQL Handbook',
+      'SQL JOINs Concept Mastery',
+    ].map((title) => `Download ${title} (PDF, opens in new tab)`);
+    expect(downloads.map((a) => a.getAttribute('aria-label')).sort()).toEqual(expected);
+    for (const a of downloads) {
+      expect(a.getAttribute('href')).toMatch(/^https:\/\/drive\.google\.com\/uc\?export=download&id=[\w-]{20,}$/);
+      expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(a).toHaveAttribute('target', '_blank');
+    }
   });
 });

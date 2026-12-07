@@ -1,32 +1,55 @@
 [
   {
     "id": "oop-foundations-to-advanced",
-    "title": { "en": "OOP: Foundations to Advanced", "my": "OOP — အခြေခံမှ အဆင့်မြင့်အထိ" },
-    "description": {
-      "en": "Start with the core OOP concepts, then continue with Volume 2.",
-      "my": "OOP အခြေခံ concept များဖြင့် စတင်ပြီး Volume 2 ဖြင့် ဆက်လက်လေ့လာပါ။"
+    "title": {
+      "en": "OOP: Foundations to Advanced",
+      "my": "OOP — အခြေခံမှ အဆင့်မြင့်အထိ"
     },
-    "bookIds": ["oop-concept-mastery-v1", "oop-advanced-concepts-v2"],
+    "description": {
+      "en": "Start with Python OOP concepts, master the core ideas, then continue with Volume 2.",
+      "my": "Python OOP concept များဖြင့် စတင်ပြီး အခြေခံ concept များကို ကျွမ်းကျင်အောင်လေ့လာကာ Volume 2 ဖြင့် ဆက်လက်လေ့လာပါ။"
+    },
+    "bookIds": [
+      "python-oop-concept-handbook",
+      "oop-concept-mastery-v1",
+      "oop-advanced-concepts-v2"
+    ],
     "featured": true
   },
   {
     "id": "data-and-apis",
-    "title": { "en": "Data & APIs", "my": "Data နှင့် API" },
+    "title": {
+      "en": "Data & APIs",
+      "my": "Data နှင့် API"
+    },
     "description": {
       "en": "From SQL and JSON to working with APIs and SDKs.",
       "my": "SQL နှင့် JSON မှ API နှင့် SDK အသုံးပြုပုံအထိ။"
     },
-    "bookIds": ["sql-complete-handbook", "json-api-fundamentals", "api-sdk-concept-mastery-v1"],
+    "bookIds": [
+      "sql-complete-handbook",
+      "sql-joins-concept-mastery-v1",
+      "json-api-fundamentals",
+      "api-sdk-concept-mastery-v1"
+    ],
     "featured": true
   },
   {
     "id": "build-and-ship",
-    "title": { "en": "Build & Ship", "my": "Build လုပ်ပြီး Release ထုတ်ခြင်း" },
+    "title": {
+      "en": "Build & Ship",
+      "my": "Build လုပ်ပြီး Release ထုတ်ခြင်း"
+    },
     "description": {
       "en": "Build with AI-assisted coding and Tailwind CSS, then release and operate your app.",
       "my": "AI-assisted coding နှင့် Tailwind CSS ဖြင့် တည်ဆောက်ပြီး app ကို release ထုတ်ကာ operate လုပ်ပါ။"
     },
-    "bookIds": ["vibe-coding-handbook", "tailwind-css-v4-handbook", "mobile-app-release-handbook", "devops-engineering-handbook"],
+    "bookIds": [
+      "vibe-coding-handbook",
+      "tailwind-css-v4-handbook",
+      "mobile-app-release-handbook",
+      "devops-engineering-handbook"
+    ],
     "featured": true
   }
 ]

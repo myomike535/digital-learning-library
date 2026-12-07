@@ -1,9 +1,10 @@
 [
-  { "id": "oop", "label": { "en": "Object-Oriented Programming", "my": "OOP — Object-Oriented Programming" }, "icon": "boxes" },
-  { "id": "api", "label": { "en": "APIs & SDKs", "my": "API နှင့် SDK" }, "icon": "plug" },
-  { "id": "database", "label": { "en": "Databases & SQL", "my": "Database နှင့် SQL" }, "icon": "database" },
-  { "id": "frontend", "label": { "en": "Frontend & CSS", "my": "Frontend နှင့် CSS" }, "icon": "palette" },
-  { "id": "mobile", "label": { "en": "Mobile Apps", "my": "Mobile App များ" }, "icon": "smartphone" },
-  { "id": "devops", "label": { "en": "DevOps", "my": "DevOps" }, "icon": "server-cog" },
-  { "id": "ai-assisted-dev", "label": { "en": "AI-Assisted Development", "my": "AI အကူအညီဖြင့် Development" }, "icon": "sparkles" }
+  {"id": "oop", "label": {"en": "Object-Oriented Programming", "my": "OOP — Object-Oriented Programming"}, "icon": "boxes"},
+  {"id": "api", "label": {"en": "APIs & SDKs", "my": "API နှင့် SDK"}, "icon": "plug"},
+  {"id": "database", "label": {"en": "Databases & SQL", "my": "Database နှင့် SQL"}, "icon": "database"},
+  {"id": "frontend", "label": {"en": "Frontend & CSS", "my": "Frontend နှင့် CSS"}, "icon": "palette"},
+  {"id": "mobile", "label": {"en": "Mobile Apps", "my": "Mobile App များ"}, "icon": "smartphone"},
+  {"id": "devops", "label": {"en": "DevOps", "my": "DevOps"}, "icon": "server-cog"},
+  {"id": "ai-assisted-dev", "label": {"en": "AI-Assisted Development", "my": "AI အကူအညီဖြင့် Development"}, "icon": "code"},
+  {"id": "ai-tools", "label": {"en": "AI Tools", "my": "AI Tools အသုံးပြုနည်း"}, "icon": "sparkles"}
 ]

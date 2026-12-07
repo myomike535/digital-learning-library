@@ -30,10 +30,10 @@ describe('favorites page', () => {
     await screen.findByRole('heading', { level: 1, name: 'Your saved books' });
     const main = screen.getByRole('main');
     const titles = () => within(main).queryAllByRole('article').map((a) => within(a).getByRole('heading').textContent);
-    expect(titles()).toEqual(['SQL Complete Handbook', 'Vibe Coding Handbook']);
+    expect(titles()).toEqual(['SQL Handbook', 'Vibe Coding Handbook']);
     expect(screen.getByText(/2 books saved/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Remove SQL Complete Handbook from saved books' }));
+    await user.click(screen.getByRole('button', { name: 'Remove SQL Handbook from saved books' }));
     expect(titles()).toEqual(['Vibe Coding Handbook']);
   });
 
@@ -70,9 +70,13 @@ describe('learning paths on the home page', () => {
     renderAt('/');
     const section = screen.getByRole('region', { name: 'Follow a path, book by book' });
     const steps = within(section).getAllByRole('link', { name: /^Step \d/ }).map((a) => a.textContent);
-    expect(steps[0]).toContain('OOP Concept Mastery');
-    expect(steps[1]).toContain('OOP Advanced Concepts');
-    expect(steps[1]).toContain('Soon');
-    expect(within(section).getByRole('link', { name: /start with oop concept mastery/i })).toHaveAttribute('href', '/books/oop-concept-mastery-vol-01');
+    expect(steps[0]).toContain('Python OOP Concept Handbook');
+    expect(steps[1]).toContain('OOP Concept Mastery');
+    expect(steps[2]).toContain('OOP Advanced Concepts');
+    expect(steps[2]).toContain('Soon');
+    expect(within(section).getByRole('link', { name: /start with python oop concept handbook/i })).toHaveAttribute(
+      'href',
+      '/books/python-oop-concept-handbook',
+    );
   });
 });

@@ -31,7 +31,7 @@ describe('CourseList', () => {
     expect(watch).toHaveAttribute('href', 'https://www.tiktok.com/@myolearninglab/video/123');
     expect(watch).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText('10 videos')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'SQL Complete Handbook' })).toHaveAttribute('href', '/books/sql-complete-handbook');
+    expect(screen.getByRole('link', { name: 'SQL Handbook' })).toHaveAttribute('href', '/books/sql-handbook');
   });
 
   it('shows coming-soon courses without a link', () => {

@@ -56,26 +56,51 @@ describe('the real catalog', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it('contains the 9 initial books', () => {
+  it('contains the 9 initial books plus the 3 added from the Drive collection', () => {
     expect(result.books.map((b) => `${b.title}${b.volume ? ` VOL. ${b.volume}` : ''}`)).toEqual([
       'OOP Concept Mastery VOL. 1',
       'API & SDK Concept Mastery VOL. 1',
-      'SQL Complete Handbook',
+      'SQL Handbook',
       'JSON & API Fundamentals',
       'Tailwind CSS v4 Handbook',
       'Mobile App Release Handbook',
       'DevOps Engineering Handbook',
       'Vibe Coding Handbook',
       'OOP Advanced Concepts VOL. 2',
+      'ChatGPT for Designers',
+      'SQL JOINs Concept Mastery VOL. 1',
+      'Python OOP Concept Handbook',
     ]);
     expect(result.books.find((b) => b.id === 'api-sdk-concept-mastery-v1')?.edition).toBe('Illustrated Edition');
     expect(result.books.find((b) => b.id === 'oop-advanced-concepts-v2')?.status).toBe('coming-soon');
   });
 
-  it('invents no URLs, covers, counts or dates', () => {
+  // The six PDFs the owner shared (Drive, 07-Dec). No other book may gain a link by accident.
+  const SHARED_PDFS: Record<string, string> = {
+    'devops-engineering-handbook': '1O1wZr2oeYHW67QAhAUiHcfh5GFACAcBG',
+    'chatgpt-for-designers': '15RRqLOBOMwlZprFaPi3obWTJYpQSb10a',
+    'sql-complete-handbook': '1OiXQ5wcRzeG95mgQU7ijGTpjkny5J9hV',
+    'sql-joins-concept-mastery-v1': '1l1oyn9GbdgTSWLVMewxyaIUgWwDZLaCu',
+    'python-oop-concept-handbook': '1vZmxQfbHf7-oQ1oLizqbRxhfInghVouU',
+    'json-api-fundamentals': '1i9MaCozVSJItqyU5UhtIJNiCyoLT3Ybt',
+  };
+
+  it('links only the PDFs that were actually shared', () => {
     for (const book of result.books) {
-      expect(book.downloadUrl).toBeNull();
-      expect(book.previewUrl).toBeNull();
+      const fileId = SHARED_PDFS[book.id];
+      if (fileId) {
+        expect(book.previewUrl).toBe(`https://drive.google.com/file/d/${fileId}/view?usp=drivesdk`);
+        expect(book.downloadUrl).toBe(book.previewUrl);
+        expect(book.accessType).toBe('free');
+      } else {
+        expect(book.previewUrl).toBeNull();
+        expect(book.downloadUrl).toBeNull();
+      }
+    }
+  });
+
+  it('invents no covers, counts, dates or other links', () => {
+    for (const book of result.books) {
       expect(book.practicalZipUrl).toBeNull();
       expect(book.videoUrl).toBeNull();
       expect(book.coverImage).toBeNull();
