@@ -1,7 +1,9 @@
-import { Clock, Crown, Download, FileCode2, FileText, PlayCircle } from 'lucide-react';
+import { Link } from 'react-router';
+import { BookOpenText, Clock, Crown, Download, FileCode2, FileText, PlayCircle } from 'lucide-react';
 import type { Book } from '../../types/book';
 import { site, type SiteConfig } from '../../config/site';
 import { getDownloadUrl, getPracticalZipUrl } from '../../lib/catalog';
+import { getCoursesForBook } from '../../lib/courses';
 import { isSafeExternalUrl, toOpenUrl } from '../../lib/links';
 import { TikTokIcon } from '../brand/SocialIcons';
 import { ExternalLink } from '../ui/ExternalLink';
@@ -30,6 +32,7 @@ export function BookActions({ book, shareUrl, contact, followUrl = site.social.t
   const hasPreview = Boolean(toOpenUrl(book.previewUrl));
   const isPremium = book.accessType === 'premium';
   const comingSoon = book.status === 'coming-soon';
+  const onlineCourse = getCoursesForBook(book.id)[0];
 
   return (
     <div className="flex flex-col gap-5 rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-6">
@@ -72,6 +75,21 @@ export function BookActions({ book, shareUrl, contact, followUrl = site.social.t
         </div>
       ) : (
         <p className="text-sm text-muted">No download is available for this book yet.</p>
+      )}
+
+      {onlineCourse && (
+        <Link
+          to={`/courses/${onlineCourse.id}`}
+          className="flex items-center gap-4 rounded-2xl border border-accent-blue/30 bg-accent-blue/5 p-4 hover:border-accent-blue/60 hover:bg-accent-blue/10"
+        >
+          <BookOpenText aria-hidden="true" className="size-8 shrink-0 text-accent-blue" />
+          <span className="flex flex-col">
+            <span className="font-semibold text-ink">Read the free online course</span>
+            <span className="text-sm text-muted">
+              {onlineCourse.title} · {onlineCourse.lessons.length} lessons with quizzes
+            </span>
+          </span>
+        </Link>
       )}
 
       {(hasPreview || videoUrl) && (

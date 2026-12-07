@@ -7,11 +7,13 @@
  * The production URL comes from src/config/site.ts → SITE_URL → Vercel's
  * VERCEL_PROJECT_PRODUCTION_URL (see src/lib/seo.ts › resolveSiteUrl). It is never guessed.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from '../src/config/site.ts';
-import { validateCatalog } from '../src/lib/validate.ts';
+import { shouldShowDrafts } from '../src/lib/drafts.ts';
+import { validateCatalog, validateReadingCourse } from '../src/lib/validate.ts';
+import type { ReadingCourse } from '../src/types/course.ts';
 import {
   bookDescription,
   bookJsonLd,
@@ -46,7 +48,7 @@ const defaultDescription = `${site.tagline} ${site.description}`;
 const pages: Array<PageMeta & { sitemap: boolean; lastmod?: string | null }> = [
   { path: '/', title: null, description: defaultDescription, sitemap: true },
   { path: '/books', title: 'Library', description: 'Search and browse every handbook in the Myo’ Learning Lab digital library.', sitemap: true },
-  { path: '/courses', title: 'Video courses', description: 'Short IT video courses from Myo’ Learning Lab.', sitemap: true },
+  { path: '/courses', title: 'Courses', description: 'Free online reading courses and short IT video courses from Myo’ Learning Lab.', sitemap: true },
   { path: '/about', title: 'About', description: site.mission.en, sitemap: true },
   { path: '/favorites', title: 'Saved books', description: 'Books you saved in the Myo’ Learning Lab library.', noindex: true, sitemap: false },
   ...books.map((book) => {
@@ -63,6 +65,46 @@ const pages: Array<PageMeta & { sitemap: boolean; lastmod?: string | null }> = [
     };
   }),
 ];
+
+// Reading courses — the same visibility rule as the app bundle (drafts never on production).
+const showDrafts = shouldShowDrafts(process.env, true);
+const coursesDir = join(root, 'src/content/courses');
+const refs = { bookIds: new Set(books.map((b) => b.id)), categoryIds: new Set(categories.map((c) => c.id)) };
+const readingCourses: ReadingCourse[] = (existsSync(coursesDir) ? readdirSync(coursesDir) : [])
+  .filter((folder) => existsSync(join(coursesDir, folder, 'course.json')))
+  .map((folder) => validateReadingCourse(readJson(`src/content/courses/${folder}/course.json`), folder, refs).course)
+  .filter((c): c is ReadingCourse => c !== null && (c.status === 'published' || showDrafts));
+for (const course of readingCourses) {
+  const draft = course.status === 'draft';
+  const coursePath = `/courses/${course.id}`;
+  pages.push({
+    path: coursePath,
+    title: course.title,
+    description: course.description.en ?? course.title,
+    noindex: draft,
+    sitemap: !draft,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Course',
+      name: course.title,
+      description: course.description.en,
+      inLanguage: ['my', 'en'],
+      isAccessibleForFree: true,
+      educationalLevel: course.level,
+      provider: { '@type': 'Organization', name: site.name },
+      ...(siteUrl ? { url: absoluteUrl(siteUrl, coursePath) } : {}),
+    },
+  });
+  for (const lesson of course.lessons) {
+    pages.push({
+      path: `${coursePath}/${lesson.id}`,
+      title: `${lesson.title} — ${course.title}`,
+      description: lesson.summary,
+      noindex: draft,
+      sitemap: !draft,
+    });
+  }
+}
 
 for (const page of pages) {
   const html = template.replace(SEO_BLOCK, `<!--seo:start-->\n    ${renderHeadTags(page, ctx)}\n    <!--seo:end-->`);

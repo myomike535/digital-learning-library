@@ -1,0 +1,31 @@
+{
+  "id": "sql-fundamentals",
+  "title": "SQL Fundamentals",
+  "subtitle": "Beginner to Practical | SQL Server + T-SQL",
+  "description": {
+    "en": "Think in tables, ask better questions. A hands-on SQL Server course: build a small database, then query, summarise, join and safely change its data — one practical script per lesson.",
+    "my": "Database ကို နားလည်ပြီး SQL ဖြင့် အချက်အလက်များ ရှာဖွေ၊ စစ်ထုတ်၊ ပြင်ဆင်တတ်ရန် — lesson တိုင်းမှာ လက်တွေ့ run ကြည့်နိုင်သော script ပါဝင်သည်။"
+  },
+  "level": "beginner",
+  "category": "database",
+  "bookId": "sql-complete-handbook",
+  "status": "draft",
+  "outcomes": [
+    "Database, Table, Row, Column နဲ့ SQL Server ဆိုတာ ဘာလဲ ရှင်းရှင်းလင်းလင်း နားလည်မယ်",
+    "Primary Key / Foreign Key ပါတဲ့ Table တွေ ကိုယ်တိုင် ဆောက်ပြီး Data ထည့်တတ်မယ်",
+    "SELECT, WHERE, ORDER BY, TOP, LIKE နဲ့ လိုချင်တဲ့ Data ကိုပဲ ရွေးထုတ်တတ်မယ်",
+    "COUNT, SUM, GROUP BY, HAVING နဲ့ JOIN သုံးပြီး Report ထုတ်တတ်မယ်"
+  ],
+  "lessons": [
+    {
+      "id": "01-think-in-tables",
+      "title": "Think in Tables",
+      "summary": "Database, Table, SQL နဲ့ SQL Server ဆိုတာ ဘာလဲ — course roadmap နဲ့ စတင်ပြင်ဆင်ရမယ့် tools များ။"
+    },
+    {
+      "id": "02-build-your-database",
+      "title": "Build Your Database",
+      "summary": "Table ဆောက်ခြင်း၊ Data types နဲ့ Primary Key / Foreign Key — course တစ်ခုလုံးမှာ သုံးမယ့် sample database ကို ဖန်တီးမယ်။"
+    }
+  ]
+}

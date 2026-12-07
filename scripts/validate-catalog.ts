@@ -1,9 +1,9 @@
 /**
- * `npm run validate` — checks src/data/books.json + categories.json.
+ * `npm run validate` — checks src/data/*.json and every reading course in src/content/courses/.
  * Runs automatically before `npm run build`. Exit code 1 = the catalog must be fixed.
  * Executed directly by Node ≥ 22.18 (built-in TypeScript type stripping, no extra tools).
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -11,8 +11,10 @@ import {
   validateCatalog,
   validateCourses,
   validateLearningPaths,
+  validateReadingCourse,
   type ValidationIssue,
 } from '../src/lib/validate.ts';
+import { compileLesson } from './lesson-compiler.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -43,6 +45,49 @@ for (const book of result.books) {
   }
 }
 
+// Reading courses: course.json + every lesson file compiled exactly as the build does.
+const coursesDir = join(root, 'src/content/courses');
+const courseFolders = existsSync(coursesDir)
+  ? readdirSync(coursesDir).filter((name) => statSync(join(coursesDir, name)).isDirectory())
+  : [];
+const courseSummary: string[] = [];
+for (const folder of courseFolders) {
+  const file = `content/courses/${folder}/course.json` as const;
+  const jsonPath = join(coursesDir, folder, 'course.json');
+  if (!existsSync(jsonPath)) {
+    errors.push({ file, path: '(file)', message: 'missing — every course folder needs a course.json' });
+    continue;
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(jsonPath, 'utf8'));
+  } catch (error) {
+    errors.push({ file, path: '(file)', message: `cannot be read as JSON — ${(error as Error).message}` });
+    continue;
+  }
+  const categoryIds = new Set(result.categories.map((c) => c.id));
+  const { course, errors: courseErrors } = validateReadingCourse(raw, folder, { bookIds, categoryIds });
+  errors.push(...courseErrors);
+  if (!course) continue;
+
+  const listed = new Set(course.lessons.map((l) => `${l.id}.md`));
+  for (const name of readdirSync(join(coursesDir, folder)).filter((n) => n.endsWith('.md'))) {
+    if (!listed.has(name)) errors.push({ file, path: 'lessons', message: `${name} exists but is not listed in "lessons" — add it or delete the file` });
+  }
+  let quizCount = 0;
+  for (const lesson of course.lessons) {
+    const lessonFile = join(coursesDir, folder, `${lesson.id}.md`);
+    if (!existsSync(lessonFile)) {
+      errors.push({ file, path: `lessons › ${lesson.id}`, message: `file ${lesson.id}.md does not exist` });
+      continue;
+    }
+    const compiled = await compileLesson(readFileSync(lessonFile, 'utf8'));
+    quizCount += compiled.lesson.quiz.length;
+    for (const message of compiled.errors) errors.push({ file: `content/courses/${folder}/${lesson.id}.md`, path: 'content', message });
+  }
+  courseSummary.push(`${course.id} (${course.status}, ${course.lessons.length} lessons, ${quizCount} quiz questions)`);
+}
+
 const verbose = process.argv.includes('--verbose');
 
 if (result.warnings.length > 0) {
@@ -63,5 +108,6 @@ if (errors.length > 0) {
 const published = result.books.filter((b) => b.status === 'published').length;
 console.log(
   `✔ Catalog OK — ${result.books.length} books (${published} published, ${result.books.length - published} coming soon), ` +
-    `${result.categories.length} categories, ${paths.items.length} learning paths, ${courses.items.length} courses.`,
+    `${result.categories.length} categories, ${paths.items.length} learning paths, ${courses.items.length} video courses, ` +
+    `${courseSummary.length} reading course(s)${courseSummary.length ? `: ${courseSummary.join('; ')}` : ''}.`,
 );

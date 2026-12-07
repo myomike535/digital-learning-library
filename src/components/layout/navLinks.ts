@@ -19,7 +19,7 @@ export const FOOTER_ITEMS: NavItem[] = [
   { to: '/#latest', label: 'New releases', anchor: true },
   { to: '/#learning-paths', label: 'Learning paths', anchor: true },
   { to: '/#coming-soon', label: 'Coming soon', anchor: true },
-  { to: '/courses', label: 'Video courses' },
+  { to: '/courses', label: 'Courses' },
   { to: '/favorites', label: 'Saved books' },
   { to: '/about', label: 'About' },
 ];

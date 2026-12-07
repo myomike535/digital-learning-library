@@ -45,11 +45,15 @@ describe('favorites page', () => {
 });
 
 describe('courses page', () => {
-  it('shows the TikTok panel while the course list is empty', async () => {
+  it('lists reading courses and keeps the TikTok panel for video courses', async () => {
     renderAt('/courses');
-    expect(await screen.findByRole('heading', { level: 1, name: 'IT short video courses' })).toBeInTheDocument();
-    expect(screen.getByText(/course list is coming soon/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /follow on tiktok/i })).toHaveAttribute('href', site.social.tiktok);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Courses' })).toBeInTheDocument();
+    const reading = screen.getByRole('region', { name: 'Free reading courses' });
+    expect(within(reading).getByRole('link', { name: 'SQL Fundamentals' })).toHaveAttribute('href', '/courses/sql-fundamentals');
+    expect(within(reading).getByText('Draft')).toBeInTheDocument(); // tests run with drafts visible
+    const video = screen.getByRole('region', { name: 'IT short video courses' });
+    expect(within(video).getByText(/course list is coming soon/i)).toBeInTheDocument();
+    expect(within(video).getByRole('link', { name: /follow on tiktok/i })).toHaveAttribute('href', site.social.tiktok);
   });
 });
 

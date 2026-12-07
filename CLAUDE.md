@@ -42,6 +42,14 @@ npm reaches the registry through the local proxy `http://127.0.0.1:8118` (env `H
 - Never render a working download/open button for a missing or invalid URL.
 - The validator (`lib/validate.ts`) must stay strict; extend it when the `Book` interface changes.
 
+## Reading courses (step 09)
+- Content: `src/content/courses/<id>/course.json` + `NN-lesson.md`; author guide [docs/ADDING_COURSES.md](docs/ADDING_COURSES.md); plan [docs/COURSES_PLAN.md](docs/COURSES_PLAN.md).
+- Lessons are compiled at **build time** by `scripts/lesson-compiler.ts` (marked + shiki, devDependencies) via `scripts/vite-plugin-lessons.ts`; never ship a Markdown parser/highlighter to the browser.
+- Lesson text is drafted **only from Myo's own handbook PDFs**; no new facts. Every SQL example is run (local SQL Server, tempdb, ROLLBACK) before review.
+- `status: "draft"` is visible only in dev/tests/Vercel preview (`src/lib/drafts.ts`); in production builds the plugin replaces draft course.json and lessons with `null` — no draft text in `dist/`.
+- Progress lives in `localStorage` `mll:progress:v1` (`lib/courseProgress.ts`). `Course` in book.ts = *video* course; `ReadingCourse` = reading course.
+- Tests that render a lesson must `await loadLesson(…)` first (React 19 `use()` + Testing Library act quirk); scope role queries to a section — shiki output makes page-wide role queries slow.
+
 ## Code conventions
 - TypeScript strict, no `any`; types in `src/types/`. Named exports; one component per file, `PascalCase.tsx`; hooks `useXxx.ts`.
 - Tailwind v4 is CSS-first: tokens in `src/index.css` under `@theme`; **no `tailwind.config.js`**. Dark mode via `@custom-variant dark` on the `dark` class.

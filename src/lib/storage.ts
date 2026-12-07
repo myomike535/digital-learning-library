@@ -2,6 +2,7 @@
 export const STORAGE_KEYS = {
   favorites: 'mll:favorites:v1',
   prefs: 'mll:prefs:v1',
+  courseProgress: 'mll:progress:v1',
 } as const;
 
 /**

@@ -9,6 +9,8 @@ const CatalogPage = lazy(() => import('./pages/CatalogPage'));
 const BookDetailPage = lazy(() => import('./pages/BookDetailPage'));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
 const CoursesPage = lazy(() => import('./pages/CoursesPage'));
+const CourseOverviewPage = lazy(() => import('./pages/CourseOverviewPage'));
+const LessonPage = lazy(() => import('./pages/LessonPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 
 export function AppRoutes() {
@@ -20,6 +22,8 @@ export function AppRoutes() {
         <Route path="books/:slug" element={<BookDetailPage />} />
         <Route path="favorites" element={<FavoritesPage />} />
         <Route path="courses" element={<CoursesPage />} />
+        <Route path="courses/:courseId" element={<CourseOverviewPage />} />
+        <Route path="courses/:courseId/:lessonId" element={<LessonPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

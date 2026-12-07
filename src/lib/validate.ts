@@ -9,10 +9,11 @@
  * Imported by Node directly (type stripping), so relative imports use explicit `.ts`.
  */
 import type { Book, Category, Course, LearningPath } from '../types/book.ts';
+import type { ReadingCourse } from '../types/course.ts';
 import { CATEGORY_ICON_NAMES, isCategoryIconName } from './categoryIcons.ts';
 import { ALLOWED_LINK_HOSTS, isSafeExternalUrl } from './links.ts';
 
-export type CatalogFile = 'books.json' | 'categories.json' | 'learning-paths.json' | 'courses.json';
+export type CatalogFile = 'books.json' | 'categories.json' | 'learning-paths.json' | 'courses.json' | `content/courses/${string}`;
 
 export interface ValidationIssue {
   file: CatalogFile;
@@ -431,4 +432,85 @@ export function validateCourses(raw: unknown, bookIds: ReadonlySet<string>): Lis
 
 export function formatIssue(issue: ValidationIssue): string {
   return `${issue.file} › ${issue.path}: ${issue.message}`;
+}
+
+/* ------------------- reading courses (src/content/courses/<id>/course.json) ------------------- */
+
+export const READING_COURSE_KEYS = [
+  'id',
+  'title',
+  'subtitle',
+  'description',
+  'level',
+  'category',
+  'bookId',
+  'status',
+  'outcomes',
+  'lessons',
+] as const satisfies readonly (keyof ReadingCourse)[];
+export type ReadingCourseKeysAreComplete = AssertNever<Exclude<keyof ReadingCourse, (typeof READING_COURSE_KEYS)[number]>>;
+
+const LESSON_KEYS = ['id', 'title', 'summary'];
+/** "01-intro", "10-mini-project" — 2-digit number first so files sort in reading order. */
+export const LESSON_ID = /^[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const COURSE_STATUSES = ['draft', 'published'];
+
+export interface ReadingCourseRefs {
+  bookIds: ReadonlySet<string>;
+  categoryIds: ReadonlySet<string>;
+}
+
+/**
+ * Validates one course.json. `folder` is the directory name — it must equal the course id.
+ * Lesson files and quiz blocks are checked separately by the lesson compiler (scripts/).
+ */
+export function validateReadingCourse(raw: unknown, folder: string, refs: ReadingCourseRefs): { course: ReadingCourse | null; errors: ValidationIssue[] } {
+  const file: CatalogFile = `content/courses/${folder}/course.json`;
+  const errors: ValidationIssue[] = [];
+  const fail = (path: string, message: string) => errors.push({ file, path, message });
+  if (!isRecord(raw)) {
+    fail('(root)', 'must be a JSON object');
+    return { course: null, errors };
+  }
+  for (const key of READING_COURSE_KEYS) if (!(key in raw)) fail(key, 'missing field — add it with null (or []) if unknown');
+  for (const key of Object.keys(raw)) if (!(READING_COURSE_KEYS as readonly string[]).includes(key)) fail(key, 'unknown field — check the spelling');
+
+  if (raw.id !== folder) fail('id', `must equal the folder name "${folder}" (got ${show(raw.id)})`);
+  if (!KEBAB_CASE.test(folder)) fail('id', `folder name "${folder}" must be kebab-case`);
+  if (!isNonEmptyString(raw.title)) fail('title', 'is required');
+  if (raw.subtitle !== null && !isNonEmptyString(raw.subtitle)) fail('subtitle', 'must be text or null');
+  checkLocalized(raw.description, 'description', true, fail);
+  if (!DIFFICULTIES.includes(raw.level as string)) fail('level', `must be ${DIFFICULTIES.join(' | ')} (got ${show(raw.level)})`);
+  if (typeof raw.category !== 'string' || !refs.categoryIds.has(raw.category)) fail('category', `${show(raw.category)} is not a category id in categories.json`);
+  if (raw.bookId !== null && (typeof raw.bookId !== 'string' || !refs.bookIds.has(raw.bookId))) {
+    fail('bookId', `${show(raw.bookId)} is not a book id in books.json (use null if the course has no handbook)`);
+  }
+  if (!COURSE_STATUSES.includes(raw.status as string)) fail('status', `must be "draft" or "published" (got ${show(raw.status)})`);
+  if (!Array.isArray(raw.outcomes) || !raw.outcomes.every(isNonEmptyString)) fail('outcomes', 'must be an array of text');
+
+  if (!Array.isArray(raw.lessons) || raw.lessons.length === 0) {
+    fail('lessons', 'must be a non-empty array');
+  } else {
+    const seen = new Set<string>();
+    raw.lessons.forEach((lesson: unknown, i) => {
+      const at = `lessons[${i}]`;
+      if (!isRecord(lesson)) {
+        fail(at, 'must be an object { id, title, summary }');
+        return;
+      }
+      for (const key of LESSON_KEYS) if (!(key in lesson)) fail(`${at} › ${key}`, 'missing field');
+      for (const key of Object.keys(lesson)) if (!LESSON_KEYS.includes(key)) fail(`${at} › ${key}`, 'unknown field — check the spelling');
+      if (typeof lesson.id !== 'string' || !LESSON_ID.test(lesson.id)) {
+        fail(`${at} › id`, `must look like "03-select-where" (got ${show(lesson.id)})`);
+      } else {
+        if (seen.has(lesson.id)) fail(`${at} › id`, `duplicate lesson id "${lesson.id}"`);
+        seen.add(lesson.id);
+        const expected = String(i + 1).padStart(2, '0');
+        if (!lesson.id.startsWith(`${expected}-`)) fail(`${at} › id`, `lesson ${i + 1} must start with "${expected}-" (got "${lesson.id}")`);
+      }
+      if (!isNonEmptyString(lesson.title)) fail(`${at} › title`, 'is required');
+      if (!isNonEmptyString(lesson.summary)) fail(`${at} › summary`, 'is required');
+    });
+  }
+  return { course: errors.length ? null : (raw as unknown as ReadingCourse), errors };
 }
