@@ -19,7 +19,9 @@ function ScrollManager() {
         return;
       }
     }
-    window.scrollTo(0, 0);
+    // "instant" overrides the CSS smooth scrolling: a new page must start at the top,
+    // not fade in mid-page and then glide up.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, hash]);
   return null;
 }
