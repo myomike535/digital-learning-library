@@ -20,7 +20,7 @@ export function Section({ id, eyebrow, title, description, action, children, cla
   return (
     <section id={id} aria-labelledby={headingId} className={cn('py-12 sm:py-16', className)}>
       <Container>
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             {eyebrow && (
               <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-accent-cyan uppercase">{eyebrow}</p>

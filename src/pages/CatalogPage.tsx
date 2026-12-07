@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Heart, RotateCcw } from 'lucide-react';
 import { useCatalogQuery } from '../hooks/useCatalogQuery';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
@@ -18,6 +18,13 @@ export default function CatalogPage() {
   useDocumentMeta('Library', 'Search and browse every handbook in the Myo’ Learning Lab digital library.');
   const { query, update, reset } = useCatalogQuery();
   const { favoriteIds } = useFavorites();
+
+  // URL updates run as React transitions (and wait for page View Transitions), so the box keeps
+  // its own draft while the URL catches up — otherwise fast typing loses keystrokes.
+  // Once the URL matches, the URL is the source of truth again (Reset, chips and links clear it).
+  const [draft, setDraft] = useState<string | null>(null);
+  if (draft !== null && draft === query.q) setDraft(null);
+  const searchText = draft ?? query.q;
 
   const results = useMemo(() => applyQuery(books, query, favoriteIds), [query, favoriteIds]);
   const filtered = !isDefaultQuery({ ...query, sort: 'newest' });
@@ -39,7 +46,13 @@ export default function CatalogPage() {
       </header>
 
       <div className="mb-5 flex flex-col gap-4">
-        <SearchBar value={query.q} onChange={(q) => update({ q })} shortcut className="max-w-xl" />
+        <SearchBar
+          value={searchText}
+          onChange={(q) => {
+            setDraft(q);
+            update({ q });
+          }}
+          shortcut className="max-w-xl" />
         <CategoryFilter categories={getUsedCategories()} selected={query.category} onSelect={(category) => update({ category })} />
         <FilterPanel books={books} query={query} onChange={update} savedCount={favoriteIds.size} />
         <ActiveFilters query={query} onChange={update} onReset={reset} />

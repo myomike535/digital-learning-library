@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { Book } from '../../types/book';
 import { formatVolumeEdition } from '../../lib/catalog';
 import { cn } from '../../lib/cn';
@@ -21,10 +21,11 @@ interface BookCoverProps {
   /** Above-the-fold covers load eagerly; everything else is lazy. */
   priority?: boolean;
   className?: string;
+  style?: CSSProperties;
 }
 
 /** Real cover image when available; otherwise (or if it fails to load) a generated cover. */
-export function BookCover({ book, priority = false, className }: BookCoverProps) {
+export function BookCover({ book, priority = false, className, style }: BookCoverProps) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(book.coverImage) && !failed;
   const volumeEdition = formatVolumeEdition(book);
@@ -35,6 +36,7 @@ export function BookCover({ book, priority = false, className }: BookCoverProps)
         'relative aspect-3/4 w-full overflow-hidden rounded-xl bg-brand-navy shadow-md ring-1 ring-black/5 @container',
         className,
       )}
+      style={style}
     >
       {showImage ? (
         <img

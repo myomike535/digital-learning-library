@@ -55,7 +55,11 @@ npm reaches the registry through the local proxy `http://127.0.0.1:8118` (env `H
 - Palette: navy base, electric blue, neon purple, cyan accents; glass effect only on navbar and hero.
 - Text contrast ≥ 4.5:1 in **both** themes. Visible focus ring on every interactive element.
 - Keyboard: all controls reachable and operable; `/` focuses search, `Esc` clears it; no nested interactive elements inside cards.
-- Motion: subtle (150–250 ms), always under `motion-safe:`.
+- Motion: subtle (150–250 ms), always under `motion-safe:` / `prefers-reduced-motion`. **CSS + View Transitions only — no animation library.**
+  - Scroll reveal = `.reveal` class (CSS `animation-timeline: view()`, `--stagger` 0–3); unsupported browsers just show content.
+  - Page transitions = keyed `<ViewTransition>` in `PageShell` — keep `<Suspense>` **outside** it (a remounted boundary flashes "Loading…"), and `default="none"` so in-page updates never animate.
+  - Card → detail cover glide: `coverTransitionName(slug)` from `lib/motion.ts`; only the clicked card is tagged (duplicate names abort the transition).
+  - Inputs bound to URL state need a local draft (see `CatalogPage` search) — URL updates are transitions and commit late.
 - Burmese text: Noto Sans Myanmar (self-hosted in `public/fonts/`), line-height ≈ 1.9; keep English technical terms in English.
 - Mobile first; test at 360 px, 768 px, 1280 px.
 

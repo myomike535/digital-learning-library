@@ -3,6 +3,7 @@ import { CheckCircle2, ChevronRight, Clock, Crown, Tag } from 'lucide-react';
 import type { Book } from '../../types/book';
 import type { SiteConfig } from '../../config/site';
 import { formatVolumeEdition, getCategory } from '../../lib/catalog';
+import { coverTransitionName } from '../../lib/motion';
 import { Badge } from '../ui/Badge';
 import { Container } from '../ui/Container';
 import { BookActions } from './BookActions';
@@ -52,7 +53,9 @@ export function BookDetail({ book, related, shareUrl, contact }: BookDetailProps
 
       <article className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-14">
         <div className="mx-auto w-full max-w-72 lg:sticky lg:top-24 lg:max-w-none lg:self-start">
-          <BookCover book={book} priority className="shadow-2xl shadow-accent-purple/15" />
+          {/* Same name as the clicked card's cover, so the cover glides into place. */}
+          <BookCover
+            style={{ viewTransitionName: coverTransitionName(book.slug) }} book={book} priority className="shadow-2xl shadow-accent-purple/15" />
         </div>
 
         <div className="flex min-w-0 flex-col gap-8">

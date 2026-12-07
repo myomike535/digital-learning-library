@@ -26,9 +26,9 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       {/* Decorative background: soft colour fields + faint grid. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 -left-32 size-[34rem] rounded-full bg-brand-blue/25 blur-3xl dark:bg-brand-blue/20" />
-        <div className="absolute -top-20 right-[-10rem] size-[30rem] rounded-full bg-brand-purple/20 blur-3xl" />
-        <div className="absolute bottom-[-12rem] left-1/3 size-[26rem] rounded-full bg-brand-cyan/15 blur-3xl" />
+        <div className="absolute -top-40 -left-32 size-[34rem] rounded-full bg-brand-blue/25 blur-3xl will-change-transform motion-safe:animate-drift-a dark:bg-brand-blue/20" />
+        <div className="absolute -top-20 right-[-10rem] size-[30rem] rounded-full bg-brand-purple/20 blur-3xl will-change-transform motion-safe:animate-drift-b" />
+        <div className="absolute bottom-[-12rem] left-1/3 size-[26rem] rounded-full bg-brand-cyan/15 blur-3xl will-change-transform motion-safe:animate-drift-c" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-size-[48px_48px] mask-[radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
       </div>
 
@@ -74,7 +74,10 @@ export function Hero() {
         </div>
 
         {/* Fanned cover stack — decorative, the same books appear in sections below. */}
-        <div aria-hidden="true" className="relative mx-auto hidden h-[26rem] w-full max-w-md sm:block">
+        <div
+          aria-hidden="true"
+          className="relative mx-auto hidden h-[26rem] w-full max-w-md [animation-delay:150ms] motion-safe:animate-fade-up sm:block"
+        >
           {showcase.map((book, i) => (
             <div
               key={book.id}

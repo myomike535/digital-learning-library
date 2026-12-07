@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Book } from '../../types/book';
 import { cn } from '../../lib/cn';
 import { BookCard } from './BookCard';
@@ -16,7 +17,8 @@ export function BookGrid({ books, priorityCount = 0, className }: BookGridProps)
       className={cn('grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4', className)}
     >
       {books.map((book, i) => (
-        <li key={book.id}>
+        // Scroll reveal; --stagger offsets neighbours so a row arrives card by card.
+        <li key={book.id} className="reveal" style={{ '--stagger': i % 4 } as CSSProperties}>
           <BookCard book={book} priority={i < priorityCount} />
         </li>
       ))}

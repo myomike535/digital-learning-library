@@ -1,7 +1,9 @@
+import { useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { Clock, Crown, Download } from 'lucide-react';
 import type { Book } from '../../types/book';
 import { formatVolumeEdition, getCategory, getDownloadUrl } from '../../lib/catalog';
+import { coverTransitionName, isPlainLeftClick } from '../../lib/motion';
 import { Badge } from '../ui/Badge';
 import { ExternalLink } from '../ui/ExternalLink';
 import { buttonClasses } from '../ui/buttonStyles';
@@ -20,6 +22,18 @@ export function BookCard({ book, priority, headingLevel: Heading = 'h3' }: BookC
   const volumeEdition = formatVolumeEdition(book);
   const downloadUrl = getDownloadUrl(book);
   const comingSoon = book.status === 'coming-soon';
+  const coverRef = useRef<HTMLDivElement>(null);
+
+  // Tag only the clicked card's cover, so the same book shown in two sections never
+  // produces duplicate view-transition names. The detail page cover carries the same name.
+  function tagCoverForTransition(e: MouseEvent) {
+    const el = coverRef.current;
+    if (!el || !isPlainLeftClick(e)) return;
+    el.style.viewTransitionName = coverTransitionName(book.slug);
+    window.setTimeout(() => {
+      el.style.viewTransitionName = '';
+    }, 1000);
+  }
 
   return (
     <article
@@ -29,7 +43,14 @@ export function BookCard({ book, priority, headingLevel: Heading = 'h3' }: BookC
         hover:border-accent-blue/40 hover:shadow-xl hover:shadow-accent-purple/10 motion-safe:hover:-translate-y-0.5"
     >
       <div className="relative">
-        <BookCover book={book} priority={priority} />
+        <div ref={coverRef} className="relative overflow-hidden rounded-xl">
+          <BookCover book={book} priority={priority} />
+          {/* Light sweep on hover — decorative. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:opacity-100 motion-safe:group-hover:animate-shine"
+          />
+        </div>
         <FavoriteButton book={book} className="absolute top-2 right-2" />
       </div>
 
@@ -44,6 +65,7 @@ export function BookCard({ book, priority, headingLevel: Heading = 'h3' }: BookC
           {/* Stretched link: the whole card is clickable, but only this element is focusable. */}
           <Link
             to={`/books/${book.slug}`}
+            onClick={tagCoverForTransition}
             className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none"
           >
             {book.title}

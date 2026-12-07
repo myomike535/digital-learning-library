@@ -65,6 +65,50 @@
   --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
 
   --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-shine: shine 0.9s ease-out;
+  --animate-heart-pop: heart-pop 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+  --animate-drift-a: drift-a 18s ease-in-out infinite alternate;
+  --animate-drift-b: drift-b 22s ease-in-out infinite alternate;
+  --animate-drift-c: drift-c 26s ease-in-out infinite alternate;
+
+  /* Light sweep across a book cover on hover (the element starts just left of the cover). */
+  @keyframes shine {
+    from {
+      transform: translateX(0) skewX(-20deg);
+    }
+    to {
+      transform: translateX(450%) skewX(-20deg);
+    }
+  }
+
+  @keyframes heart-pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.35);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Slow drift of the hero colour fields. */
+  @keyframes drift-a {
+    to {
+      transform: translate(6rem, 3rem) scale(1.1);
+    }
+  }
+  @keyframes drift-b {
+    to {
+      transform: translate(-5rem, 4rem) scale(0.92);
+    }
+  }
+  @keyframes drift-c {
+    to {
+      transform: translate(4rem, -3rem) scale(1.12);
+    }
+  }
 
   @keyframes fade-up {
     from {
@@ -130,9 +174,65 @@
   }
 }
 
+/* ---------- Scroll reveal (CSS scroll-driven animations) ----------
+   Browsers without animation-timeline simply show the content — no JS, no hidden content.
+   --stagger (0–3) offsets cards in the same row so they arrive one after another. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--stagger, 0) * 10%) entry calc(70% + var(--stagger, 0) * 8%);
+    }
+  }
+}
+
+/* ---------- Page transitions (React <ViewTransition> + View Transitions API) ---------- */
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+::view-transition-old(.page-exit) {
+  animation: page-out 140ms ease-in both;
+}
+::view-transition-new(.page-enter) {
+  animation: page-in 220ms ease-out 40ms both;
+}
+/* Shared book cover (card → detail page) glides into place. */
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

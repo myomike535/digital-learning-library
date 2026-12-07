@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import type { Book } from '../../types/book';
 import { useFavorites } from '../../hooks/useFavorites';
@@ -13,6 +14,8 @@ interface FavoriteButtonProps {
 export function FavoriteButton({ book, variant = 'icon', className }: FavoriteButtonProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const active = isFavorite(book.id);
+  // Pop only when the user saves — not when an already-saved book is rendered.
+  const [pop, setPop] = useState(false);
   const label = active ? `Remove ${book.title} from saved books` : `Save ${book.title}`;
 
   return (
@@ -25,8 +28,10 @@ export function FavoriteButton({ book, variant = 'icon', className }: FavoriteBu
         // Cards are stretched links — don't let the click navigate.
         e.preventDefault();
         e.stopPropagation();
+        setPop(!active);
         toggleFavorite(book.id);
       }}
+      onAnimationEnd={() => setPop(false)}
       className={cn(
         // z-10 lifts it above the card's stretched link. The icon variant is positioned by the caller.
         'z-10 inline-flex items-center justify-center gap-2 motion-safe:transition-[background-color,color,transform] motion-safe:active:scale-90',
@@ -38,7 +43,7 @@ export function FavoriteButton({ book, variant = 'icon', className }: FavoriteBu
     >
       <Heart
         aria-hidden="true"
-        className={cn('size-[18px]', active && 'fill-rose-500 text-rose-500')}
+        className={cn('size-[18px]', active && 'fill-rose-500 text-rose-500', pop && 'motion-safe:animate-heart-pop')}
       />
       {variant === 'full' && (active ? 'Saved' : 'Save')}
     </button>

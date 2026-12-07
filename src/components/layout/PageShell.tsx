@@ -1,13 +1,17 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useLayoutEffect, ViewTransition } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
-/** Scroll to the #hash target after navigation, otherwise to the top on page change. */
+/**
+ * Scroll to the #hash target after navigation, otherwise to the top on page change.
+ * Layout effect: runs before the View Transition takes its "new" snapshot, so the page
+ * fades in already scrolled to the right place.
+ */
 function ScrollManager() {
   const { pathname, hash } = useLocation();
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hash) {
       const el = document.getElementById(decodeURIComponent(hash.slice(1)));
       if (el) {
@@ -42,8 +46,14 @@ export function PageShell() {
       <Navbar />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <ErrorBoundary resetKey={pathname}>
+          {/* Suspense stays OUTSIDE the keyed transition: a remounted boundary would flash
+              "Loading…" while a lazy page loads; this way the old page stays until the new one is ready.
+              Route changes cross-fade (page-exit / page-enter in index.css). default="none":
+              in-page updates such as typing a search never animate the whole page. */}
           <Suspense fallback={<PageFallback />}>
-            <Outlet />
+            <ViewTransition key={pathname} enter="page-enter" exit="page-exit" default="none">
+              <Outlet />
+            </ViewTransition>
           </Suspense>
         </ErrorBoundary>
       </main>
