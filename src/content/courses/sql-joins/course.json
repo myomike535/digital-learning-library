@@ -1,0 +1,48 @@
+{
+  "id": "sql-joins",
+  "title": "SQL JOINs Concept Mastery",
+  "subtitle": "VOL. 01 | Understand the logic, not just the syntax",
+  "description": {
+    "en": "Master SQL JOINs with visual row matching: INNER, LEFT, RIGHT, FULL, CROSS and SELF joins, EXISTS, multi-table joins, WHERE vs ON, NULL traps and a sales report project — every query tested in SQLite.",
+    "my": "SQL JOIN တွေကို Row ချိတ်ဆက်ပုံနဲ့ နားလည်ပါ — INNER, LEFT, RIGHT, FULL, CROSS, SELF JOIN၊ EXISTS၊ Table အများအပြား JOIN၊ WHERE vs ON၊ NULL အန္တရာယ်များနဲ့ Sales report project။ Query တိုင်းကို SQLite မှာ စမ်းသပ်ပြီးပါပြီ။"
+  },
+  "level": "intermediate",
+  "category": "database",
+  "bookId": "sql-joins-concept-mastery-v1",
+  "status": "draft",
+  "outcomes": [
+    {
+      "en": "Predict the result of every JOIN type before running it",
+      "my": "JOIN အမျိုးအစားတိုင်းရဲ့ ရလဒ်ကို မ run ခင် ကြိုတွက်တတ်မယ်"
+    },
+    {
+      "en": "Find unmatched rows safely with LEFT JOIN and NOT EXISTS",
+      "my": "LEFT JOIN နဲ့ NOT EXISTS သုံးပြီး ကိုက်ညီမှု မရှိတဲ့ Row တွေကို လုံခြုံစွာ ရှာတတ်မယ်"
+    },
+    {
+      "en": "Avoid the classic traps: WHERE vs ON, NULL, duplicate rows and wrong grain",
+      "my": "WHERE vs ON၊ NULL၊ Row ပွားခြင်း၊ Grain မှားခြင်း စတဲ့ အမှားတွေကို ရှောင်တတ်မယ်"
+    },
+    {
+      "en": "Build a correct one-row-per-customer sales report",
+      "my": "Customer တစ်ယောက် တစ်ကြောင်းနှုန်း မှန်ကန်တဲ့ Sales report ထုတ်တတ်မယ်"
+    }
+  ],
+  "lessons": [
+    { "id": "01-why-joins", "title": "Why JOINs?", "summary": "Combine related facts without copying data — and set up the practice database.", "summaryMy": "Data ကို ထပ်မသိမ်းဘဲ ဆက်စပ်ဖတ်နိုင်ဖို့ JOIN သုံးတယ် — practice database ကိုလည်း ပြင်ဆင်မယ်။" },
+    { "id": "02-table-relationships", "title": "Table Relationships", "summary": "A primary key identifies a row; a foreign key references a related row.", "summaryMy": "Primary Key က Row ကို ခွဲခြားပြီး Foreign Key က အခြား Table ရဲ့ Key ကို ညွှန်းတယ်။" },
+    { "id": "03-inner-join", "title": "INNER JOIN", "summary": "Keep matching pairs only.", "summaryMy": "နှစ်ဖက်မှာ Key တူတဲ့ Row တွေကိုသာ ထုတ်ပေးတယ်။" },
+    { "id": "04-left-join", "title": "LEFT JOIN", "summary": "Keep every left row, plus its matches.", "summaryMy": "ဘယ်ဘက် Table ရဲ့ Row အားလုံး ပါပြီး ကိုက်ညီမှု မရှိရင် NULL ဖြစ်တယ်။" },
+    { "id": "05-right-join", "title": "RIGHT JOIN", "summary": "Keep every right row, plus its matches — or rewrite it as a LEFT JOIN.", "summaryMy": "ညာဘက် Table ရဲ့ Row အားလုံးကို ထုတ်ပေးတယ်။" },
+    { "id": "06-full-outer-join", "title": "FULL OUTER JOIN", "summary": "Keep matches and the unmatched rows from both sides.", "summaryMy": "နှစ်ဖက်လုံးက ကိုက်ညီတဲ့ Row နဲ့ မကိုက်ညီတဲ့ Row တွေပါ ထုတ်ပေးတယ်။" },
+    { "id": "07-cross-join", "title": "CROSS JOIN", "summary": "Generate every possible pair: m rows × n rows.", "summaryMy": "Table တစ်ခုက Row တိုင်းကို အခြား Table ရဲ့ Row တိုင်းနဲ့ တွဲပေးတယ်။" },
+    { "id": "08-self-join", "title": "SELF JOIN", "summary": "Join a table to itself using two aliases — employees and their managers.", "summaryMy": "Table တစ်ခုတည်းကို Alias နှစ်ခုနဲ့ Employee နဲ့ Manager လို ဆက်ပါ။" },
+    { "id": "09-anti-semi-join", "title": "Anti-JOIN & Semi-JOIN", "summary": "Test whether related rows exist with EXISTS and NOT EXISTS.", "summaryMy": "EXISTS နဲ့ NOT EXISTS သုံးပြီး ဆက်စပ် Row ရှိ/မရှိ စစ်ပါ။" },
+    { "id": "10-multiple-table-joins", "title": "Multiple Table JOINs", "summary": "Follow keys across a chain of tables: customer → order → item → product.", "summaryMy": "Customer, Order, Item, Product ကို Key တစ်ဆင့်ချင်း ချိတ်ပါ။" },
+    { "id": "11-where-vs-on", "title": "WHERE vs ON", "summary": "In outer joins, where you put a condition changes the result.", "summaryMy": "Outer join မှာ condition ကို ဘယ်နေရာ ထားလဲဆိုတာ ရလဒ်ကို ပြောင်းစေတယ်။" },
+    { "id": "12-null-duplicate-rows", "title": "NULL & Duplicate Rows", "summary": "Understand missing values, COUNT(column) vs COUNT(*) and row multiplication.", "summaryMy": "NULL၊ COUNT(column) နဲ့ COUNT(*) ကွာခြားချက်နဲ့ Row ပွားခြင်းကို နားလည်ပါ။" },
+    { "id": "13-common-join-mistakes", "title": "Common JOIN Mistakes", "summary": "Avoid missing conditions, the wrong grain and accidental filtering.", "summaryMy": "Condition မေ့ခြင်း၊ Grain မှားခြင်း၊ မရည်ရွယ်ဘဲ စစ်ထုတ်မိခြင်းကို ရှောင်ပါ။" },
+    { "id": "14-performance-indexes", "title": "Performance & Indexes", "summary": "Index join keys and inspect the query plan instead of guessing.", "summaryMy": "JOIN key တွေမှာ Index ထားပြီး Query Plan နဲ့ စစ်ဆေးပါ။" },
+    { "id": "15-sales-order-project", "title": "Sales & Order Project", "summary": "Build a customer sales report that keeps customers without orders.", "summaryMy": "Order မရှိသူပါ ပါဝင်တဲ့ Customer Sales Report တစ်ခု ထုတ်ပါ။" }
+  ]
+}

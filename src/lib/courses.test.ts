@@ -138,6 +138,20 @@ describe('course progress store', () => {
   });
 });
 
+describe('sql-joins course', () => {
+  it('is linked to the SQL JOINs handbook, labels its example data and compiles every lesson', async () => {
+    const course = getReadingCourse('sql-joins')!;
+    expect(course.lessons).toHaveLength(15);
+    expect(getCoursesForBook('sql-joins-concept-mastery-v1').map((c) => c.id)).toEqual(['sql-joins']);
+    const first = await loadLesson(course.id, course.lessons[0]!.id)!;
+    expect(first.html).toContain('example values chosen for this course');
+    for (const lesson of course.lessons) {
+      const compiled = await loadLesson(course.id, lesson.id)!;
+      expect(compiled.quiz.length, lesson.id).toBe(3);
+    }
+  });
+});
+
 describe('python-oop course', () => {
   it('is linked to the Python OOP handbook and compiles every lesson', async () => {
     const course = getReadingCourse('python-oop')!;
