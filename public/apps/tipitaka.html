@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<!-- Copied from Utilities.Tool by scripts/sync-tools.ts — edit the original there, then run `npm run sync:tools`. -->
+<html lang="my" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ပိဋကတ်သုံးပုံ · Tipiṭaka</title>
+<link rel="stylesheet" href="_effects.css">
+<link rel="stylesheet" href="_design.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#8b5a2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  /* ═══════════════════════════════════════════════════════════════
+     jataka550-family design system — variables + patterns adopted from
+     jataka550.html so the two pages feel like siblings.
+     Light/Dark themes; legacy values parchment→light, royal→dark.
+     ═══════════════════════════════════════════════════════════════ */
+  :root {
+    --bg: #faf7f2;
+    --panel: #ffffff;
+    --ink: #2b2622;
+    --muted: #7a6f66;
+    --accent: #8b5a2b;
+    --accent-soft: #f2e6d5;
+    --border: #e8dfd3;
+    --pali: #5d3a1a;
+    --mm: #1f3a5f;
+    --shadow: 0 2px 8px rgba(139, 90, 43, 0.08);
+    --shadow-lift: 0 8px 24px rgba(139, 90, 43, 0.15);
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  [data-theme="dark"] {
+    --bg: #1a1815;
+    --panel: #24211d;
+    --ink: #e8e2d8;
+    --muted: #a09488;
+    --accent: #d4a574;
+    --accent-soft: #3a2f22;
+    --border: #3a342c;
+    --pali: #e2c299;
+    --mm: #a8c5e8;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  /* Sepia — warm, low-glare reading theme (e-reader style) */
+  [data-theme="sepia"] {
+    --bg: #ece0c7;
+    --panel: #f6efdc;
+    --ink: #4a3f2d;
+    --muted: #8a7a5e;
+    --accent: #9c6b3f;
+    --accent-soft: #e6d6b4;
+    --border: #ddccaa;
+    --pali: #6b4a26;
+    --mm: #3a4a66;
+    --shadow: 0 2px 8px rgba(120, 90, 50, 0.12);
+    --shadow-lift: 0 8px 24px rgba(120, 90, 50, 0.2);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "Segoe UI", "Padauk", "Myanmar Text", Roboto, sans-serif; }
+
+  /* ── Sticky top app bar (jataka550 pattern) ── */
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: var(--shadow);
+  }
+  h1 { font-size: 19px; margin: 0; color: var(--accent); white-space: nowrap; }
+  h1 small { font-size: 12px; color: var(--muted); font-weight: normal; }
+  .spacer { flex: 1; }
+  .btn {
+    background: var(--panel); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 12px; font-size: 13px; cursor: pointer;
+    font-family: inherit;
+    text-decoration: none; display: inline-flex; align-items: center;
+    transition: all 0.25s var(--ease);
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #searchInput {
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 8px 16px; font-size: 14px; width: 220px;
+    font-family: inherit; outline: none;
+    transition: all 0.3s var(--ease);
+  }
+  #searchInput:focus { border-color: var(--accent); width: 280px; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .prog { flex-basis: 100%; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s var(--ease); }
+  .menu-toggle { display: none; font-size: 18px; padding: 6px 10px; }
+  #drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 19;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  #drawer-backdrop.show { opacity: 1; }
+
+  /* ── Layout: sticky sidebar + main column ── */
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; gap: 18px; padding: 18px; align-items: flex-start; }
+  aside {
+    width: 285px; flex-shrink: 0;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; position: sticky; top: 76px;
+    max-height: calc(100vh - 96px); overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+  aside h3 { margin: 4px 6px 10px; font-size: 14px; color: var(--muted); }
+  .nipata-list { list-style: none; margin: 0 0 6px; padding: 0; }
+  .nipata-list li {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 9px; border-radius: 9px; cursor: pointer; font-size: 13px;
+    transition: background 0.2s var(--ease);
+  }
+  .nipata-list li:hover { background: var(--accent-soft); }
+  .nipata-list li.active { background: var(--accent); color: #fff; }
+  .nipata-list li.active .np-en, .nipata-list li.active .range { color: inherit; opacity: 0.85; }
+  .np-badge {
+    width: 32px; height: 32px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); border-radius: 8px; font-size: 15px;
+  }
+  .nipata-list li.active .np-badge { background: rgba(255,255,255,0.22); }
+  .np-info { flex: 1; line-height: 1.45; min-width: 0; }
+  .np-en { font-size: 11px; color: var(--muted); }
+  .range { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .nipata-list li.fetched .np-en { color: var(--accent); }
+  .side-stats { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
+  .ss-row { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); padding: 2px 4px; }
+  .ss-row b { color: var(--ink); }
+
+  section.content { flex: 1; min-width: 0; }
+
+  /* ── Section banner (jataka nipata-banner) ── */
+  .nipata-banner {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .nipata-banner .nb-ic { font-size: 38px; line-height: 1; flex-shrink: 0; opacity: 0.9; }
+  .nipata-title { margin: 0 0 4px; font-size: 21px; color: var(--accent); }
+  .nipata-sub { margin: 0; font-size: 13px; color: var(--muted); }
+  .section-intro {
+    background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+    padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.95; color: var(--ink);
+  }
+
+  /* ── Cards (jataka story-card pattern) ── */
+  .book-list { display: flex; flex-direction: column; gap: 0; }
+  .book-card {
+    position: relative; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+    animation: rise 0.4s var(--ease) both;
+  }
+  .book-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .book-card .b-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 10px; flex-wrap: wrap;
+    cursor: pointer;
+  }
+  .book-card .b-my { font-size: 16.5px; color: var(--mm); font-weight: 600; line-height: 1.6; }
+  .book-card .b-name { font-size: 14px; color: var(--pali); font-style: italic; }
+  .book-card .b-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .book-card .b-desc { margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.9; }
+  .book-card .b-dl {
+    background: none; border: 1px solid var(--border); border-radius: 16px;
+    color: var(--muted); font-size: 11px; padding: 3px 10px; cursor: pointer;
+    font-family: inherit; margin-left: 3px;
+    transition: all 0.2s var(--ease);
+  }
+  .book-card .b-dl:hover { border-color: var(--accent); color: var(--accent); }
+  .book-card .b-chev { color: var(--muted); font-size: 12px; display: inline-block; transition: transform 0.2s var(--ease); }
+  .book-card.open .b-chev { transform: rotate(90deg); }
+  .book-card .b-children {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: none; flex-direction: column; gap: 6px;
+  }
+  .book-card.open .b-children { display: flex; }
+  .child-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 7px 10px; background: var(--bg); border-radius: 8px;
+    font-size: 13px; color: var(--ink); gap: 8px;
+    transition: background 0.2s var(--ease);
+  }
+  .child-row.has-content { cursor: pointer; border-left: 3px solid var(--accent); }
+  .child-row.has-content:hover { background: var(--accent-soft); }
+  .child-row .c-name { font-weight: 600; color: var(--ink); }
+  .child-row .c-pali { color: var(--muted); font-style: italic; font-size: 11.5px; }
+  .book-card.search-hit { cursor: pointer; border-left: 3px solid var(--accent); }
+
+  /* ── Continue-reading + daily cards ── */
+  .cont-card {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+    cursor: pointer; box-shadow: var(--shadow);
+    transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .cont-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+  .cont-card .cc-ic {
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-size: 13px;
+  }
+  .cont-card .cc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .cont-card .cc-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .cont-card .cc-title { font-weight: 600; color: var(--mm); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cont-card .cc-title i { color: var(--pali); font-weight: 400; font-size: 0.88em; }
+  .cont-card .cc-go { color: var(--accent); font-size: 17px; }
+  .daily-card {
+    position: relative; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 14px;
+    cursor: pointer; box-shadow: var(--shadow);
+    transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .daily-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+  .daily-card .dc-lbl { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+  .daily-card .dc-title { font-weight: 700; color: var(--mm); font-size: 16px; margin-bottom: 6px; }
+  .daily-card .dc-title i { color: var(--pali); font-weight: 400; font-size: 0.85em; }
+  .daily-card .dc-excerpt { color: var(--muted); font-size: 13px; line-height: 1.95; margin-bottom: 8px; }
+  .daily-card .dc-open { color: var(--accent); font-size: 12.5px; font-weight: 600; }
+
+  /* ── Famous suttas panel ── */
+  .famous-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .famous-title { font-size: 14px; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+  .famous-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .famous-chip {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer; text-align: left; font-family: inherit;
+    color: var(--ink);
+    transition: all 0.2s var(--ease);
+  }
+  .famous-chip:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .famous-chip .fc-my { color: var(--mm); font-weight: 600; font-size: 13.5px; }
+  .famous-chip .fc-pali { color: var(--pali); font-style: italic; font-size: 11.5px; }
+  .famous-chip.read { opacity: 0.72; }
+  .famous-chip.read .fc-my { color: var(--muted); }
+
+  /* ── Sutta reader (jataka card framing, original typography behavior) ── */
+  .close-sutta {
+    position: sticky; top: 76px; z-index: 5;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--muted); padding: 7px 14px; border-radius: 20px;
+    font-family: inherit; font-size: 13px; cursor: pointer;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+    transition: all 0.2s var(--ease);
+  }
+  .close-sutta:hover { color: var(--accent); border-color: var(--accent); }
+  .reader-toolbar { display: flex; align-items: center; gap: 8px; margin: 4px auto 0; max-width: var(--rmw, 760px); }
+  .reader-toolbar .rt-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .reader-toolbar button {
+    min-width: 32px; height: 30px; padding: 0 8px;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--ink); border-radius: 8px; cursor: pointer;
+    font-family: inherit; transition: all 0.2s var(--ease); display: grid; place-items: center;
+  }
+  .reader-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+  .reader-toolbar .rt-a-sm { font-size: 11.5px; }
+  .reader-toolbar .rt-a-lg { font-size: 15px; font-weight: 700; }
+  .reader-toolbar .rt-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
+  .reader-toolbar button.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .reader-toolbar { flex-wrap: wrap; }
+  /* Back-to-top floating button */
+  .to-top {
+    position: fixed; right: 18px; bottom: 20px; z-index: 40;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--panel); color: var(--accent);
+    font-size: 20px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-lift);
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity .2s var(--ease), transform .2s var(--ease), border-color .2s;
+  }
+  .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+  .to-top:hover { border-color: var(--accent); }
+  @media (max-width: 640px) { .to-top { bottom: 76px; right: 12px; } }
+  .sutta {
+    position: relative; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px 24px 24px; margin: 8px auto 20px;
+    max-width: var(--rmw, 760px);
+    box-shadow: var(--shadow);
+    animation: rise 0.4s var(--ease) both;
+  }
+  .sutta .s-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+  .sutta .s-my { font-size: 20px; color: var(--mm); font-weight: 700; line-height: 1.5; }
+  .sutta .s-pali { font-size: 13.5px; color: var(--pali); font-style: italic; margin-bottom: 12px; }
+  .sutta .s-source { font-size: 11px; color: var(--muted); font-style: italic; letter-spacing: 0.04em; text-align: right; }
+  .bookmark-btn {
+    background: none; border: none; font-size: 21px; cursor: pointer;
+    color: var(--muted); transition: transform 0.2s var(--ease), color 0.2s;
+    padding: 0 2px; line-height: 1; flex-shrink: 0;
+  }
+  .bookmark-btn:hover { transform: scale(1.25); }
+  .bookmark-btn.on { color: var(--accent); }
+  .sutta .s-context {
+    background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 14px;
+    font-size: 13px; line-height: 1.95; color: var(--ink); font-style: italic;
+  }
+  .sutta .s-body { display: flex; flex-direction: column; gap: 14px; }
+  .sutta .lang {
+    padding: 14px 18px; background: var(--bg);
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    font-size: calc(14.5px * var(--rsc, 1));
+    line-height: var(--rlh, 2);
+  }
+  .sutta .lang.my { color: var(--ink); }
+  .sutta .lang.pali { color: var(--pali); font-style: italic; }
+  .sutta .lang.en { color: var(--ink); }
+  .sutta .lang .lbl {
+    display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); font-style: normal; font-weight: 600; margin-bottom: 10px;
+  }
+  /* Smart paragraphs — same classification classes, jataka palette */
+  .sutta .lang .sp-para { margin: 0 0 12px 0; line-height: 1.95; }
+  .sutta .lang .sp-para:last-child { margin-bottom: 0; }
+  .sutta .lang .sp-para strong { color: var(--accent); font-weight: 700; }
+  .sutta .lang.pali .sp-para { line-height: 1.75; }
+  .sutta .lang .sp-heading { margin-top: 6px; padding: 6px 0 4px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .sutta .lang .sp-heading strong { color: var(--accent); font-size: 1.02em; }
+  .sutta .lang .sp-numbered { padding-left: 14px; border-left: 2px solid var(--accent); margin-left: 2px; }
+  .sutta .lang.my .sp-quote {
+    padding: 8px 12px; background: var(--accent-soft);
+    border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+    font-weight: 500;
+  }
+  .sutta .lang .sp-note { color: var(--muted); font-style: italic; font-size: 0.9em; }
+  .sutta .s-actions {
+    display: flex; gap: 8px; margin-top: 14px; padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    justify-content: flex-end; flex-wrap: wrap;
+  }
+  .mini-btn {
+    background: none; border: 1px solid var(--border); border-radius: 16px;
+    color: var(--muted); font-size: 12px; padding: 5px 12px; cursor: pointer;
+    font-family: inherit; transition: all 0.2s var(--ease);
+  }
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .sutta .s-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .sutta .s-nav .sn-btn {
+    flex: 0 1 48%; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+    padding: 10px 14px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer; color: var(--ink); font-family: inherit;
+    text-align: left; transition: all 0.2s var(--ease);
+  }
+  .sutta .s-nav .sn-btn.next { margin-left: auto; text-align: right; align-items: flex-end; }
+  .sutta .s-nav .sn-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .sutta .s-nav .sn-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .sutta .s-nav .sn-title { font-size: 13px; font-weight: 600; color: var(--mm); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── Search snippets & in-reader match highlighting ── */
+  .search-snippet { font-size: 13px; line-height: 1.9; }
+  .search-snippet mark, .sutta mark.search-mark {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  /* ── External resources ── */
+  .external-links {
+    margin-top: 20px; padding: 14px 16px;
+    background: var(--panel); border: 1px dashed var(--border); border-radius: 12px;
+    font-size: 13px;
+  }
+  .external-links .el-title { color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+
+  /* ── Footer stats + toast ── */
+  .stats { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 12px 40px; line-height: 2; }
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--ink); color: var(--bg);
+    border-radius: 22px; padding: 10px 22px; font-size: 13.5px;
+    opacity: 0; pointer-events: none; transition: all 0.35s var(--ease); z-index: 50;
+    max-width: 86vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── Reading-progress bar (reader mode only) ── */
+  .read-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 40; pointer-events: none; }
+  .read-progress .rp-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.1s linear; }
+
+  /* ── Mobile: drawer sidebar (jataka550 pattern) ── */
+  @media (max-width: 820px) {
+    .layout { padding: 12px; }
+    aside {
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 20;
+      width: 300px; max-height: none; border-radius: 0 12px 12px 0;
+      transform: translateX(-105%); transition: transform 0.35s var(--ease);
+    }
+    aside.open { transform: none; }
+    #drawer-backdrop { display: block; pointer-events: none; }
+    #drawer-backdrop.show { pointer-events: auto; }
+    .menu-toggle { display: inline-flex; }
+    #searchInput { width: 140px; }
+    #searchInput:focus { width: 170px; }
+    h1 small { display: none; }
+    .sutta { padding: 16px 18px; }
+    .sutta .s-my { font-size: 17px; }
+    .close-sutta { top: 8px; }
+  }
+
+  /* Hide the app until Vue compiles the template (prevents raw {{ }} flash) */
+  [v-cloak] { display: none !important; }
+  #vue-loading {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 60vh; color: var(--muted);
+    font-style: italic; font-size: 15px;
+  }
+</style>
+<style>
+  .fetch-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 8vh 16px; z-index: 950; }
+  .fetch-backdrop.show { display: flex; }
+  .fetch-panel { background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; max-width: 520px; width: 100%; box-shadow: var(--shadow-lift); }
+  .fetch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .fetch-head h2 { margin: 0; color: var(--accent); font-size: 16px; }
+  .fetch-close { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 18px; font-family: inherit; }
+  .fetch-close:hover { color: var(--accent); }
+  .fetch-sub { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0 0 14px; }
+  .fetch-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .fetch-row input { flex: 1; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 14px; outline: none; font-family: 'Consolas', monospace; transition: all 0.25s var(--ease); }
+  .fetch-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .fetch-go { padding: 9px 18px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; font-family: inherit; font-size: 13px; transition: all 0.2s var(--ease); }
+  .fetch-go:hover { filter: brightness(1.08); }
+  .fetch-go:disabled { opacity: 0.5; cursor: wait; }
+  .fetch-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .fetch-chip { padding: 5px 11px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); color: var(--muted); font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.2s var(--ease); }
+  .fetch-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .fetch-batch { border-top: 1px dashed var(--border); padding-top: 12px; margin-bottom: 12px; }
+  .fetch-batch-title { font-size: 12.5px; color: var(--ink); font-weight: 600; margin-bottom: 8px; }
+  .fetch-batch-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fetch-batch-btn { padding: 7px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 12.5px; cursor: pointer; font-family: inherit; transition: all 0.2s var(--ease); }
+  .fetch-batch-btn:hover { background: var(--accent); color: #fff; }
+  .fetch-batch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .fetch-progress { margin-top: 10px; }
+  .fp-bar { height: 8px; background: var(--accent-soft); border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+  .fp-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
+  /* Indeterminate mode — single fetch has no known total, show a sweeping bar */
+  .fp-fill.indet { width: 40% !important; transition: none; animation: fpSweep 1.1s linear infinite; }
+  @keyframes fpSweep { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+  .fp-label { font-size: 12px; color: var(--muted); font-family: 'Consolas', monospace; }
+  .fetch-cancel { margin-top: 6px; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 16px; background: transparent; color: var(--accent); font-size: 12px; cursor: pointer; font-family: inherit; }
+  .fetch-status { font-size: 13px; color: var(--muted); min-height: 22px; margin-bottom: 8px; }
+  .fetch-status.err { color: #c0392b; }
+  [data-theme="dark"] .fetch-status.err { color: #e57368; }
+  .fetch-status.ok { color: var(--accent); }
+  .fetch-note { font-size: 11.5px; color: var(--muted); line-height: 1.7; font-style: italic; margin: 0; }
+  @media (max-width: 640px) {
+    .fetch-panel { padding: 18px; }
+    .fetch-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+  <div id="vue-loading">📖 ဖွင့်နေသည်...</div>
+
+  <div id="app" v-cloak>
+    <header>
+      <button class="btn menu-toggle" id="menuToggle" @click="drawerOpen = true">☰</button>
+      <h1>ပိဋကတ်သုံးပုံ <small>· Tipiṭaka</small></h1>
+      <div class="spacer"></div>
+      <input id="searchInput" type="search" v-model="searchText" placeholder="🔍 ရှာဖွေရန် — သုတ်၊ ကျမ်း၊ ဘာသာပြန် (Search suttas, books, translations)">
+      <a class="btn" href="/tools" title="Home">🏠</a>
+      <button class="btn" id="fetchBtn" title="SuttaCentral မှ သုတ် ရယူရန် · Fetch real suttas (Myanmar + Pāḷi)" @click="openFetch()">🌐</button>
+      <button class="btn" id="importBtn" title="ပိဋကတ် Data ထည့်သွင်းရန် · Import full Tipiṭaka data (JSON)" @click="importFileEl && importFileEl.click()">⬆</button>
+      <button class="btn" id="dataBtn" :title="dataBtnTitle" :style="dataBtnStyle" @click="dataBtnClick">💾</button>
+      <button class="btn" id="favToggle" title="Favorites" @click="showFavorites">⭐</button>
+      <button class="btn" id="themeBtn" title="Theme" @click="cycleTheme">🌓</button>
+      <input type="file" id="importFile" ref="importFileEl" accept="application/json,.json" style="display:none" @change="onImportFile">
+      <div class="prog" title="ဖတ်ပြီးမှု"><div class="prog-fill" :style="{ width: readPct + '%' }"></div></div>
+    </header>
+
+    <div v-if="readerMode" class="read-progress"><div class="rp-fill" :style="{ width: readProgress + '%' }"></div></div>
+
+    <button class="to-top" :class="{ show: showTop }" title="အပေါ်ဆုံးသို့ ပြန်တက်ရန်" @click="scrollTop">↑</button>
+
+    <div id="drawer-backdrop" :class="{ show: drawerOpen }" @click="drawerOpen = false"></div>
+
+    <div class="layout">
+      <aside :class="{ open: drawerOpen }">
+        <h3>☸️ ပိဋက ၃ ပုံ — သုတ် {{ statsBits.total }} ပုဒ်</h3>
+        <ul class="nipata-list">
+          <li v-for="p in pitakas" :key="'sb' + p.id" :class="{ active: p.id === activePitaka }" @click="selectPitaka(p.id)">
+            <span class="np-badge">{{ basketIcon(p.id) }}</span>
+            <span class="np-info">{{ p.my }}<br><span class="np-en">{{ p.pali }}</span></span>
+            <span class="range">{{ p.books.length }} ကျမ်း</span>
+          </li>
+        </ul>
+        <h3 v-if="pitaka.books.length">📚 ကျမ်းများ — နှိပ်၍ သွားရန်</h3>
+        <ul v-if="pitaka.books.length" class="nipata-list">
+          <li v-for="(book, idx) in pitaka.books" :key="'sj' + idx" :class="{ fetched: book._fetched }" @click="sideJump(idx)">
+            <span class="np-badge">{{ book._fetched ? '🌐' : '📜' }}</span>
+            <span class="np-info">{{ book.my }}<br><span class="np-en">{{ book.pali }}</span></span>
+            <span v-if="book.suttaCount" class="range">{{ book.suttaCount }}</span>
+          </li>
+        </ul>
+        <div class="side-stats">
+          <div class="ss-row"><span>သုတ်များ</span><b>{{ statsBits.total }}</b></div>
+          <div class="ss-row"><span>✓ ဖတ်ပြီး</span><b>{{ statsBits.read }}</b></div>
+          <div class="ss-row"><span>★ ကြိုက်နှစ်သက်</span><b>{{ statsBits.favs }}</b></div>
+        </div>
+      </aside>
+
+      <section class="content" id="content">
+
+      <!-- ══════════ Full-text search results ══════════ -->
+      <template v-if="searchQ">
+        <div class="nipata-banner">
+          <span class="nb-ic">🔍</span>
+          <div><h2 class="nipata-title">ရှာဖွေမှု ရလဒ်</h2>
+          <p class="nipata-sub">"{{ searchQ }}" — {{ searchTotal }} ခု တွေ့သည် (သုတ် {{ searchResults.suttaHits.length }} · ကျမ်း {{ searchResults.bookHits.length }})</p></div>
+        </div>
+        <div class="book-list">
+          <div v-for="hit in searchResults.suttaHits.slice(0, 100)" :key="hit.key" class="book-card search-hit" @click="openHit(hit.key)">
+            <div class="b-head"><div>
+              <span class="b-my">{{ hit.s._fetched ? '🌐 ' : '📖 ' }}{{ hit.s.my }}</span>
+              <span class="b-name">· {{ hit.s.pali }}</span>
+            </div><div><span class="b-count">{{ hit.where ? hit.where + ' ထဲတွင်' : 'ခေါင်းစဉ်' }} · ဖတ်ရန် ▸</span></div></div>
+            <div v-if="hit.snippet" class="b-desc search-snippet" v-html="hit.snippet"></div>
+            <div v-else class="b-desc">{{ hit.s.source || '' }}</div>
+          </div>
+          <div v-if="searchResults.suttaHits.length > 100" style="text-align:center;padding:8px;color:var(--muted);font-size:0.82rem;font-style:italic;">…နောက်ထပ် {{ searchResults.suttaHits.length - 100 }} ခု — ရှာဖွေစာသား ပိုတိကျအောင် ရိုက်ပါ</div>
+          <div v-for="(bh, i) in searchResults.bookHits" :key="'b' + i" class="book-card" @click="openBookHit(bh)">
+            <div class="b-head"><div><span class="b-my">📚 {{ bh.b.my }}</span> <span class="b-name">· {{ bh.b.pali }}</span></div><div><span class="b-count">{{ bh.p.my }}</span></div></div>
+            <div class="b-desc">{{ bh.b.desc || '' }}</div>
+          </div>
+          <div v-if="!searchTotal" style="text-align:center;padding:20px;color:var(--muted);font-style:italic;">မတွေ့ပါ။ (No matches.)<br><span style="font-size:0.8rem">🌐 ဖြင့် သုတ်များ ထပ်ရယူပြီး ရှာနိုင်ပါသည်</span></div>
+        </div>
+      </template>
+
+      <!-- ══════════ Favorites view ══════════ -->
+      <template v-else-if="showFavs">
+        <div class="nipata-banner">
+          <span class="nb-ic">⭐</span>
+          <div><h2 class="nipata-title">ကြိုက်နှစ်သက်ရာ · Favorites</h2>
+          <p class="nipata-sub">{{ favsCount }} suttas</p></div>
+        </div>
+        <div class="book-list">
+          <div v-for="f in favList" :key="f.key" class="book-card" @click="openSutta(f.key)">
+            <div class="b-head"><div><span class="b-my">{{ f.s.my }}</span> <span class="b-name">· {{ f.s.pali }}</span></div><div><span class="b-count">📖 open</span></div></div>
+            <div class="b-desc">{{ f.s.source }}</div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ══════════ Sutta reader ══════════ -->
+      <template v-else-if="activeSutta && currentSutta">
+        <div>
+          <button class="close-sutta" @click="closeSutta">← ပြန်သွားရန်</button>
+          <div class="reader-toolbar">
+            <span class="rt-label">စာလုံး</span>
+            <button class="rt-a-sm" data-rt="down" title="ချုံ့ရန်" @click="readerScaleDown">A−</button>
+            <button data-rt="reset" title="မူလ" style="font-size:0.72rem" @click="readerScaleReset">↺</button>
+            <button class="rt-a-lg" data-rt="up" title="ချဲ့ရန်" @click="readerScaleUp">A+</button>
+            <span class="rt-sep"></span>
+            <span class="rt-label">ကြောင်းကွာ</span>
+            <button title="စာကြောင်းချင်း အကွာအဝေး" @click="cycleLine">↕ {{ lineMode==='compact'?'ကျဉ်း':lineMode==='airy'?'ကျယ်':'ပုံမှန်' }}</button>
+            <span class="rt-label">အကျယ်</span>
+            <button title="စာဖတ်ကော်လံ အကျယ်" @click="cycleWidth">↔ {{ widthMode==='narrow'?'ကျဉ်း':widthMode==='wide'?'ကျယ်':'ပုံမှန်' }}</button>
+          </div>
+          <article class="sutta">
+            <div class="s-head">
+              <div>
+                <div class="s-my">{{ currentSutta.my }}</div>
+                <div class="s-pali">{{ currentSutta.pali }}</div>
+              </div>
+              <div class="s-source">{{ currentSutta.source }}</div>
+              <button class="bookmark-btn" :class="{ on: isFav }" title="Favorite" @click="toggleFav">{{ isFav ? '★' : '☆' }}</button>
+            </div>
+            <div v-if="currentSutta.context" class="s-context">{{ currentSutta.context }}</div>
+            <div class="s-body">
+              <div class="lang my"><span class="lbl">မြန်မာ ဘာသာပြန်</span><p v-for="(sp, i) in readerParas.my" :key="'m' + i" :class="sp.cls" v-html="sp.html"></p></div>
+              <div class="lang pali"><span class="lbl">Pāḷi</span><p v-for="(sp, i) in readerParas.pali" :key="'p' + i" :class="sp.cls" v-html="sp.html"></p></div>
+            </div>
+            <div class="s-actions">
+              <button class="mini-btn" :class="{ active: isFav }" data-act="fav" @click="toggleFav">{{ isFav ? '★ ကြိုက်နှစ်သက်' : '☆ ကြိုက်နှစ်သက်ရန်' }}</button>
+              <button class="mini-btn" data-act="copy" @click="copySutta">📋 ကူးရန်</button>
+              <button class="mini-btn" data-act="share" @click="shareSutta">🔗 မျှဝေ</button>
+              <button v-if="currentSutta.scUid && !currentSutta._fetched" class="mini-btn" data-act="fetchfull" :disabled="fetchFullBusy" @click="fetchFull">{{ fetchFullBusy ? '⏳ ရယူနေသည်...' : '🌐 SuttaCentral မှ အပြည့် ရယူ' }}</button>
+            </div>
+            <div v-if="readerNav.prev || readerNav.next" class="s-nav">
+              <button v-if="readerNav.prev" class="sn-btn prev" @click="openSuttaTop(readerNav.prev.key)">
+                <span class="sn-lbl">← ယခင်သုတ်</span><span class="sn-title">{{ readerNav.prev.my }}</span>
+              </button>
+              <button v-if="readerNav.next" class="sn-btn next" @click="openSuttaTop(readerNav.next.key)">
+                <span class="sn-lbl">နောက်သုတ် →</span><span class="sn-title">{{ readerNav.next.my }}</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </template>
+
+      <!-- ══════════ Browse (pitaka → books accordion) ══════════ -->
+      <template v-else>
+        <div class="nipata-banner">
+          <span class="nb-ic">{{ basketIcon(pitaka.id) }}</span>
+          <div><h2 class="nipata-title">{{ pitaka.my }}</h2>
+          <p class="nipata-sub">{{ pitaka.pali }} — {{ pitaka.en }}</p></div>
+        </div>
+        <div class="section-intro">{{ pitaka.intro }}</div>
+
+        <template v-if="activePitaka === 'sutta'">
+          <div v-if="contCard" class="cont-card" @click="openContinue">
+            <span class="cc-ic">▶</span>
+            <span class="cc-txt"><span class="cc-lbl">ဆက်ဖတ်ရန် · Continue reading</span>
+            <span class="cc-title">{{ contCard.my }} <i>· {{ contCard.pali }}</i></span></span>
+            <span class="cc-go">➜</span>
+          </div>
+
+          <div v-if="dailyCard" class="daily-card" @click="openSuttaTop(dailyCard.key)">
+            <div class="dc-lbl">📅 ယနေ့အတွက် တရားတော် · Today's Reading</div>
+            <div class="dc-title">{{ dailyCard.s.my }} <i>· {{ dailyCard.s.pali }}</i></div>
+            <div v-if="dailyCard.excerpt" class="dc-excerpt">{{ dailyCard.excerpt }}</div>
+            <div class="dc-open">ဖတ်ရန် ▸</div>
+          </div>
+
+          <div class="famous-panel">
+            <div class="famous-title">📖 အပြည့်အစုံ ဖတ်နိုင်သော ကျော်ကြားသုတ်များ · Full-text Suttas (မြန်မာပြန်)</div>
+            <div class="famous-grid">
+              <button v-for="[key, s] in suttaEntries" :key="key" class="famous-chip" :class="{ read: isRead(key) }" @click="openSuttaTop(key)"><span class="fc-my">{{ isRead(key) ? '✓ ' : '' }}{{ s.my }}</span><span class="fc-pali">{{ s.pali }}</span></button>
+            </div>
+          </div>
+        </template>
+
+        <div class="book-list">
+          <div v-for="(book, idx) in pitaka.books" :key="idx" class="book-card" :id="'book-' + idx" :class="{ open: isBookOpen(idx) }">
+            <div class="b-head" @click="toggleBook(idx)">
+              <div>
+                <span class="b-my">{{ book.my }}</span>
+                <span class="b-name">· {{ book.pali }}</span>
+              </div>
+              <div>
+                <template v-if="book._fetched">
+                  <button class="b-dl" data-dl="md" title="Markdown ဒေါင်းလုဒ်" @click.stop="downloadGroup(book, 'md')">⬇ MD</button><button class="b-dl" data-dl="json" title="JSON ဒေါင်းလုဒ်" @click.stop="downloadGroup(book, 'json')">⬇ JSON</button>
+                </template>
+                <span v-if="book.suttaCount" class="b-count">{{ book.suttaCount }} entries</span>
+                <span v-if="hasExpand(book)" class="b-chev">▶</span>
+              </div>
+            </div>
+            <div class="b-desc">{{ book.desc || '' }}</div>
+            <div class="b-children">
+              <div v-for="(ch, ci) in (book.children || [])" :key="ci" class="child-row has-content" @click.stop="childClick(ch)">
+                <span><span class="c-name">{{ ch.my }}</span> <span class="c-pali">· {{ ch.pali }}</span></span>
+                <span class="c-pali">{{ ch.count }} {{ childBadge(ch) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="external-links">
+          <div class="el-title">🌐 အပြည့်အစုံ ဖတ်လိုပါက</div>
+          <p style="color:var(--muted);font-size:0.85rem;line-height:1.7;margin:0;">
+            အထက်က ဗန်းဒလ်လုပ်ထားသော သုတ်များအပြင် — <b>🌐 button</b> ကို နှိပ်၍ Sutta ID (dn31၊ mn10၊ sn56.11…) ထည့်လျှင်
+            <b>Pitaka Myanmar Translation (တကယ့် မြန်မာဘာသာပြန်)</b> နှင့် Pāḷi ကို app ထဲသို့ တိုက်ရိုက် ရယူ၍ offline သိမ်းနိုင်ပါသည်။
+            ရယူပြီးသော သုတ်များ ဤ Sutta Piṭaka အောက်ဆုံးတွင် ပေါ်ပါမည်။
+          </p>
+          <button class="mini-btn" id="extFetchBtn" style="margin-top:10px;" @click="openFetch()">🌐 SuttaCentral မှ ရယူရန်</button>
+        </div>
+      </template>
+
+      </section><!-- /.content -->
+    </div><!-- /.layout -->
+
+    <footer class="stats" id="stats">{{ statsText }}<br>မြန်မာဘာသာပြန် · The Three Baskets (Myanmar Translation)</footer>
+
+  <!-- ══════════ SuttaCentral fetch modal ══════════ -->
+  <div class="fetch-backdrop" id="fetchModal" :class="{ show: showFetch }" @click.self="closeFetch">
+    <div class="fetch-panel">
+      <div class="fetch-head">
+        <h2>🌐 SuttaCentral မှ သုတ် ရယူရန်</h2>
+        <button class="fetch-close" id="fetchClose" @click="closeFetch">✕</button>
+      </div>
+      <p class="fetch-sub">Sutta ID ထည့်၍ တကယ့် မြန်မာဘာသာပြန် (Pitaka Myanmar Translation) + Pāḷi ကို ရယူပါ။ Offline သိမ်းထားပါမည်။</p>
+      <div class="fetch-row">
+        <input type="text" id="fetchInput" ref="fetchInputEl" v-model="fetchUid" placeholder="e.g. dn31 · mn10 · sn56.11 · an3.65 · dhp1" @keypress.enter="doFetch">
+        <button class="fetch-go" id="fetchGo" :disabled="fetchBusy" @click="doFetch">ရယူမည်</button>
+      </div>
+      <div class="fetch-quick" id="fetchQuick">
+        <button v-for="f in FAMOUS_IDS" :key="f.id" class="fetch-chip" @click="fetchUid = f.id; doFetch()">{{ f.label }} ({{ f.id }})</button>
+      </div>
+
+      <div class="fetch-batch">
+        <div class="fetch-batch-title">📥 တစ်နိကာယ်လုံး ရယူရန် · Batch fetch a whole Nikāya</div>
+        <div class="fetch-batch-btns">
+          <button class="fetch-batch-btn" data-nikaya="dn" :disabled="batchBusy" @click="confirmBatch('dn')">ဒီဃနိကာယ် (34)</button>
+          <button class="fetch-batch-btn" data-nikaya="mn" :disabled="batchBusy" @click="confirmBatch('mn')">မဇ္ဈိမနိကာယ် (152)</button>
+          <button class="fetch-batch-btn" data-nikaya="snMajor" :disabled="batchBusy" @click="confirmBatch('snMajor')">သံယုတ္တ ⭐ (21)</button>
+          <button class="fetch-batch-btn" data-nikaya="anMajor" :disabled="batchBusy" @click="confirmBatch('anMajor')">အင်္ဂုတ္တရ ⭐ (17)</button>
+          <button class="fetch-batch-btn" data-nikaya="kp" :disabled="batchBusy" @click="confirmBatch('kp')">ခုဒ္ဒကပါဌ (9)</button>
+          <button class="fetch-batch-btn" data-nikaya="ud" :disabled="batchBusy" @click="confirmBatch('ud')">ဥဒါန် (80)</button>
+          <button class="fetch-batch-btn" data-nikaya="iti" :disabled="batchBusy" @click="confirmBatch('iti')">ဣတိဝုတ် (112)</button>
+          <button class="fetch-batch-btn" data-nikaya="snp" :disabled="batchBusy" @click="confirmBatch('snp')">သုတ်နိပါတ် (71)</button>
+          <button class="fetch-batch-btn" data-nikaya="vv" :disabled="batchBusy" @click="confirmBatch('vv')">ဝိမာနဝတ္ထု (85)</button>
+          <button class="fetch-batch-btn" data-nikaya="pv" :disabled="batchBusy" @click="confirmBatch('pv')">ပေတဝတ္ထု (51)</button>
+          <button class="fetch-batch-btn" data-nikaya="bv" :disabled="batchBusy" @click="confirmBatch('bv')">ဗုဒ္ဓဝင် (29)</button>
+          <button class="fetch-batch-btn" data-multi="thag" data-books="21" :disabled="batchBusy" @click="confirmMulti('thag', 21, 'ထေရဂါထာ')">ထေရဂါထာ (auto)</button>
+          <button class="fetch-batch-btn" data-multi="thig" data-books="16" :disabled="batchBusy" @click="confirmMulti('thig', 16, 'ထေရီဂါထာ')">ထေရီဂါထာ (auto)</button>
+          <button class="fetch-batch-btn" data-multi="cp" data-books="3" :disabled="batchBusy" @click="confirmMulti('cp', 3, 'စရိယာပိဋက')">စရိယာပိဋက (auto)</button>
+          <button class="fetch-batch-btn" data-nikaya="ja" :disabled="batchBusy" @click="confirmBatch('ja')">ဇာတ် ၅၄၇ (547 · ကြာသည်)</button>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+          <div class="fetch-batch-title">🔢 အပိုင်းတစ်ခုလုံး ရယူရန် · Fetch any section by prefix</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input type="text" id="sectionInput" ref="sectionInputEl" v-model="sectionText" placeholder="e.g. sn12 · an5 · thag1 · vv · pv" style="flex:1;min-width:140px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);font-family:'Consolas',monospace;font-size:0.85rem;outline:none;" @keypress.enter="sectionGoClick">
+            <button class="fetch-batch-btn" id="sectionGo" :disabled="batchBusy" @click="sectionGoClick">ရယူမည်</button>
+          </div>
+          <p class="fetch-note" style="margin-top:4px;">Prefix ထည့်လျှင် {prefix}.1, {prefix}.2 … ကို ဆက်တိုက် ရယူ၍ အဆုံးထိ (consecutive miss ၅ ကြိမ်တွင် ရပ်)။ Section list: sn1-56, an1-11, thag/thig, ja (jātaka), vv, pv, bv, cp.</p>
+        </div>
+
+        <div class="fetch-progress" id="fetchProgress" v-show="progress.show">
+          <div class="fp-bar"><div class="fp-fill" id="fpFill" :class="{ indet: progress.indet }" :style="progress.indet ? {} : { width: progress.pct + '%' }"></div></div>
+          <div class="fp-label" id="fpLabel">{{ progress.label }}</div>
+          <button v-if="!progress.indet" class="fetch-cancel" id="fetchCancel" @click="batchCancel = true">ရပ်မည်</button>
+        </div>
+        <p class="fetch-note" style="margin-top:6px;">⚠ SN (၇၇၆၂) နှင့် AN (၉၅၅၇) သည် သုတ်များ များလွန်း၍ တစ်ခုချင်း ရယူပါ (batch မရ)။</p>
+      </div>
+
+      <div class="fetch-status" id="fetchStatus" :class="fetchStatusKind">{{ fetchStatusText }}</div>
+      <p class="fetch-note">💡 ID format: နိကာယ်အတိုကောက် + နံပါတ် (dn=ဒီဃ, mn=မဇ္ဈိမ, sn=သံယုတ္တ, an=အင်္ဂုတ္တရ, dhp=ဓမ္မပဒ)။ ရယူပြီးသော သုတ်များ Sutta Piṭaka ၏ အောက်ဆုံးတွင် ပေါ်ပါမည်။</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" :class="{ show: toastShow }">{{ toastMsg }}</div>
+  </div><!-- /#app -->
+
+<script defer src="_palette.js"></script>
+<script defer src="_navrail.js"></script>
+<script defer src="_ui.js"></script>
+<script defer src="_pwa.js"></script>
+<script defer src="_settings.js"></script>
+<script defer src="_applock.js"></script>
+<script defer src="_wakelock.js"></script>
+<script defer src="_cloudsync.js"></script>
+<script defer src="_prompts.js"></script>
+<script defer src="_dhammaart.js"></script>
+<script src="vue.global.prod.js"></script>
+<script>
+  // Fallback if Vue failed to load (e.g. file missing / offline before cache)
+  if (typeof Vue === 'undefined') {
+    document.getElementById('vue-loading').innerHTML =
+      '⚠ Vue library load မဖြစ်ပါ။<br>Page ကို refresh လုပ်ပါ (သို့) internet ရှိမရှိ စစ်ပါ။';
+    throw new Error('Vue not loaded');
+  }
+
+  const { createApp, ref, reactive, computed, watch, nextTick } = Vue;
+
+  const THEME_KEY = 'tipitaka.theme';
+  const FAV_KEY = 'tipitaka.favs.v1';
+  const THEMES = ['light', 'sepia', 'dark'];
+
+  // ═══════════════════════════════════════════════════════════════
+  // TIPIṬAKA STRUCTURE — full three-basket index in Myanmar
+  // ═══════════════════════════════════════════════════════════════
+
+  const PITAKAS = [
+    {
+      id: 'vinaya',
+      my: 'ဝိနယပိဋက',
+      pali: 'Vinaya Piṭaka',
+      en: 'The Discipline Basket',
+      intro: 'ရဟန်းသံဃာတော်တို့အတွက် ကျင့်ဝတ်၊ သီလ၊ စည်းကမ်းများကို ဖော်ပြသော ကျမ်း။ ပါရာဇိကာ ၄ ပါး၊ သံဃာဒိသေသ်၊ နိသ္ဆေယျ၊ ပါစိတ်၊ ပါဋိဒေသနီ၊ သိက္ခာပုဒ်တို့ ပါဝင်၏။',
+      books: [
+        { my: 'ပါရာဇိကာပါဠိတော်', pali: 'Pārājika Pāḷi', desc: 'ရဟန်းအဖြစ်မှ ကျဆုံးစေတတ်သော ကြီးမားသည့် အပြစ် ၄ ပါး။', suttaCount: 4 },
+        { my: 'ပါစိတ်ပါဠိတော်', pali: 'Pācittiya Pāḷi', desc: 'ဒေသနာဖြင့် ကုစားနိုင်သော အပြစ်ငယ်များ။', suttaCount: 227 },
+        { my: 'မဟာဝဂ်ပါဠိတော်', pali: 'Mahāvagga Pāḷi', desc: 'သာသနာစတင်ကာလ၊ ရဟန်းအဖြစ်ရရှိခြင်း (ဥပသမ္ပဒ)၊ ဥပုသ်၊ ဝါဆို၊ ပဝါရဏာ။', suttaCount: 10 },
+        { my: 'စူဠဝဂ်ပါဠိတော်', pali: 'Cūḷavagga Pāḷi', desc: 'ရဟန်းများ၏ ကျင့်ဝတ်များ၊ ဘိက္ခုနီသာသနာ၊ သင်္ဂါယနာ။', suttaCount: 12 },
+        { my: 'ပရိဝါရပါဠိတော်', pali: 'Parivāra Pāḷi', desc: 'ဝိနယကျမ်း၏ အနှစ်ချုပ်၊ မေးခွန်း-အဖြေပုံစံ။', suttaCount: 19 },
+      ],
+    },
+    {
+      id: 'sutta',
+      my: 'သုတ္တန်ပိဋက',
+      pali: 'Sutta Piṭaka',
+      en: 'The Discourses Basket',
+      intro: 'မြတ်စွာဘုရား၏ တရားတော်၊ တပည့်တော်ကြီးများ၏ တရားများ။ နိကာယ် ၅ ရပ်ဖြင့် ဖွဲ့စည်းထား၏။ Dhammapada, Jātaka တို့ ခုဒ္ဒကနိကာယ်တွင် ပါဝင်၏။',
+      books: [
+        {
+          my: 'ဒီဃနိကာယ်', pali: 'Dīgha Nikāya', desc: 'ရှည်လျားသော သုတ်တော် ၃၄ သုတ်။', suttaCount: 34,
+          children: [
+            { my: 'သီလက္ခန္ဓဝဂ်ပါဠိတော်', pali: 'Sīlakkhandhavagga', count: 13 },
+            { my: 'မဟာဝဂ်ပါဠိတော် (မဟာပရိနိဗ္ဗာန်)', pali: 'Mahāvagga', count: 10 },
+            { my: 'ပါထိကဝဂ်ပါဠိတော် (သိင်္ဂါလောဝါဒ)', pali: 'Pāthikavagga', count: 11, key: 'dn-sigalovada' },
+          ],
+        },
+        {
+          my: 'မဇ္ဈိမနိကာယ်', pali: 'Majjhima Nikāya', desc: 'အလယ်အလတ်အရွယ် သုတ်တော် ၁၅၂ သုတ်။', suttaCount: 152,
+          children: [
+            { my: 'မူလပဏ္ဏာသပါဠိတော် (သတိပဋ္ဌာန)', pali: 'Mūlapaṇṇāsa', count: 50, key: 'mn-satipatthana' },
+            { my: 'မဇ္ဈိမပဏ္ဏာသပါဠိတော် (ရာဟုလောဝါဒ)', pali: 'Majjhimapaṇṇāsa', count: 50, key: 'mn-rahulovada' },
+            { my: 'ဥပရိပဏ္ဏာသပါဠိတော် (အာနာပါနသတိ)', pali: 'Uparipaṇṇāsa', count: 52, key: 'mn-anapanasati' },
+          ],
+        },
+        {
+          my: 'သံယုတ္တနိကာယ်', pali: 'Saṃyutta Nikāya', desc: 'အကြောင်းအရာအားဖြင့် ဆက်စပ်ထားသော သုတ်တော် ၇၇၆၂ သုတ်။', suttaCount: 7762,
+          children: [
+            { my: 'သဂါထာဝဂ်ပါဠိတော်', pali: 'Sagāthavagga', count: 271 },
+            { my: 'နိဒါနဝဂ်ပါဠိတော်', pali: 'Nidānavagga', count: 286 },
+            { my: 'ခန္ဓဝဂ်ပါဠိတော် (အနတ္တလက္ခဏ)', pali: 'Khandhavagga', count: 733, key: 'sn-anatta' },
+            { my: 'သဠာယတနဝဂ်ပါဠိတော် (အာဒိတ္တပရိယာယ)', pali: 'Saḷāyatanavagga', count: 391, key: 'sn-aditta' },
+            { my: 'မဟာဝဂ်ပါဠိတော် (ဓမ္မစကြာ)', pali: 'Mahāvagga', count: 5081, key: 'sn-dhammacakka' },
+          ],
+        },
+        {
+          my: 'အင်္ဂုတ္တရနိကာယ်', pali: 'Aṅguttara Nikāya', desc: 'အရေအတွက်အားဖြင့် စီစဉ်ထားသော သုတ်တော် ၉၅၅၇ သုတ်။', suttaCount: 9557,
+          children: [
+            { my: 'ဧကနိပါတ်ပါဠိတော်', pali: 'Ekakanipāta', count: 611 },
+            { my: 'ဒုကနိပါတ်ပါဠိတော်', pali: 'Dukanipāta', count: 494 },
+            { my: 'တိကနိပါတ်ပါဠိတော် (ကာလာမ)', pali: 'Tikanipāta', count: 352, key: 'an-kalama' },
+            { my: 'အဋ္ဌကနိပါတ်ပါဠိတော် (ဗျာဂ္ဃပဇ္ဇ)', pali: 'Aṭṭhakanipāta', count: 626, key: 'an-vyagghapajja' },
+            { my: 'ကျန်ရှိ နိပါတ် ၇ ခု', pali: '…7 more nipātas', count: 7474 },
+          ],
+        },
+        {
+          my: 'ခုဒ္ဒကနိကာယ်', pali: 'Khuddaka Nikāya', desc: 'အထောက်အထား ရုပ်ရုပ်လုပ်လုပ်များ ပါဝင်သော နိကာယ်။ ဓမ္မပဒ၊ ဇာတ်နိပါတ်၊ သုတ်နိပါတ်၊ ဗောဓိသတ်တော် ရင်းစိုက်ပါဝင်၏။', suttaCount: 18,
+          children: [
+            { my: 'ခုဒ္ဒကပါဌပါဠိတော်', pali: 'Khuddakapāṭha', count: 9, key: 'kp-mangala' },
+            { my: 'ဓမ္မပဒပါဠိတော်', pali: 'Dhammapada', count: 423, link: 'dhammapada.html' },
+            { my: 'ဥဒါန်ပါဠိတော်', pali: 'Udāna', count: 80 },
+            { my: 'ဣတိဝုတ်ပါဠိတော်', pali: 'Itivuttaka', count: 112 },
+            { my: 'သုတ်နိပါတ်ပါဠိတော်', pali: 'Sutta Nipāta', count: 71, key: 'sn-metta' },
+            { my: 'ဝိမာနဝတ္ထုပါဠိတော်', pali: 'Vimānavatthu', count: 85 },
+            { my: 'ပေတဝတ္ထုပါဠိတော်', pali: 'Petavatthu', count: 51 },
+            { my: 'ထေရဂါထာပါဠိတော်', pali: 'Theragāthā', count: 264 },
+            { my: 'ထေရီဂါထာပါဠိတော်', pali: 'Therīgāthā', count: 73 },
+            { my: 'ဇာတ်ပါဠိတော် (၅၄၇ ဇာတ်)', pali: 'Jātaka', count: 547, link: 'jataka550.html' },
+            { my: 'နိဒ္ဒေသပါဠိတော်', pali: 'Niddesa', count: 2 },
+            { my: 'ပဋိသမ္ဘိဒါမဂ်ပါဠိတော်', pali: 'Paṭisambhidāmagga', count: 30 },
+            { my: 'အပါဒါန်ပါဠိတော်', pali: 'Apadāna', count: 613 },
+            { my: 'ဗုဒ္ဓဝင်ပါဠိတော်', pali: 'Buddhavaṃsa', count: 28 },
+            { my: 'စရိယာပိဋကပါဠိတော်', pali: 'Cariyāpiṭaka', count: 35 },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'abhidhamma',
+      my: 'အဘိဓမ္မာပိဋက',
+      pali: 'Abhidhamma Piṭaka',
+      en: 'The Higher Doctrine Basket',
+      intro: 'တရားတော်၏ အနက်နှင့် အသေးစိတ်တို့ကို လေ့လာသုံးသပ်သော ကျမ်း ၇ စောင်။ စိတ်၊ စေတသိက်၊ ရုပ်၊ နိဗ္ဗာန်တို့ကို အသေးစိတ်ဖော်ပြ၏။',
+      books: [
+        { my: 'ဓမ္မသင်္ဂဏီပါဠိတော်', pali: 'Dhammasaṅgaṇī', desc: 'တရားများ၏ စာရင်း၊ အုပ်စုခွဲခြင်း။' },
+        { my: 'ဝိဘင်းပါဠိတော်', pali: 'Vibhaṅga', desc: 'တရားများကို အသေးစိတ် ခွဲခြားခြင်း (၁၈ ဝိဘင်း)။' },
+        { my: 'ဓာတုကထာပါဠိတော်', pali: 'Dhātukathā', desc: 'ဓာတ်များ၏ ဆက်စပ်မှုကို ဆွေးနွေးခြင်း။' },
+        { my: 'ပုဂ္ဂလပညတ်ပါဠိတော်', pali: 'Puggalapaññatti', desc: 'ပုဂ္ဂိုလ်အမျိုးအစားများကို ဖော်ပြခြင်း။' },
+        { my: 'ကထာဝတ္ထုပါဠိတော်', pali: 'Kathāvatthu', desc: 'တတိယသင်္ဂါယနာက ဆွေးနွေးခဲ့သော ငြင်းချက်များ။' },
+        { my: 'ယမကပါဠိတော်', pali: 'Yamaka', desc: 'အတွဲအမျိုးမျိုးဖြင့် တရားများကို ဆွေးနွေးခြင်း။' },
+        { my: 'ပဋ္ဌာန်းပါဠိတော်', pali: 'Paṭṭhāna', desc: 'အကြောင်း ၂၄ မျိုးအားဖြင့် တရားများ၏ ဆက်စပ်မှုကို ဖော်ပြခြင်း (အကျယ်ဆုံး ကျမ်း)။' },
+      ],
+    },
+  ];
+
+  // ═══════════════════════════════════════════════════════════════
+  // SELECTED FAMOUS SUTTAS — full text with Myanmar leading
+  // ═══════════════════════════════════════════════════════════════
+
+  const EMBEDDED_SUTTAS = {
+    'kp-mangala': {
+      my: 'မင်္ဂလသုတ်',
+      pali: 'Maṅgala Sutta',
+      source: 'ခုဒ္ဒကပါဌ (Khuddakapāṭha 5) · ရတနသုတ်နှင့်တွဲ',
+      context: 'တနင်္ဂနွေ ညနက်၌ နတ်တစ်ဦးက "မင်္ဂလာဟူသည် ဘယ်ဟာလဲ" ဟု မေးလျှောက်ရာ မြတ်စွာဘုရားရှင် ဖြေဆိုတော်မူသော သုတ်တော်။ မင်္ဂလာ ၃၈ ပါးကို ဖော်ပြထား၏။',
+      my_body: [
+        'ဤသို့ ငါကြားနာခဲ့ရ၏။ တစ်ခါက မြတ်စွာဘုရားသည် သာဝတ္ထိပြည်၊ ဇေတဝန်ကျောင်း၊ အနာထပိဏ်၏ ဥယျာဉ်၌ သီတင်းသုံးနေတော်မူ၏။',
+        'ထိုအခါ နတ်တစ်ဦးသည် ညနက်၌ တောက်ပသော အသွင်ဖြင့် ဇေတဝန်ကို လင်းစေ၍ မြတ်စွာဘုရားထံ ချဉ်းကပ်၏။ ရိုသေစွာ ရှိခိုးပြီး တစ်ဖက်၌ ရပ်နေ၏။',
+        'ထိုနတ်သည် မြတ်စွာဘုရားရှင်ကို "အသျှင်ဘုရား — များစွာသော နတ်များ၊ လူများသည် မင်္ဂလာအကြောင်း ကြံစည်ကုန်၏။ လုံခြုံခြင်းကို လိုလား၍ ဖြစ်ကုန်၏။ အမြင့်ဆုံး မင်္ဂလာကို ဟောကြားတော်မူပါ" ဟု လျှောက်၏။',
+        '၁) မိုက်မဲသူတို့ကို မကူးလူးခြင်း၊ ပညာရှိတို့ကို ကူးလူးခြင်း၊ ပူဇော်ထိုက်သူတို့ကို ပူဇော်ခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၂) သင့်တင့်လျောက်ပတ်သော အရပ်၌ နေခြင်း၊ ရှေးက ကုသိုလ်ပြုခဲ့ခြင်း၊ မိမိကိုယ်ကို မှန်ကန်စွာ ထားခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၃) များစွာ သင်ကြားခြင်း (ဗဟုသုတ)၊ အလုပ်အကိုင်ကို ကျွမ်းကျင်ခြင်း၊ ကောင်းစွာ လေ့ကျင့်ထားသော ဝိနယရှိခြင်း၊ ကောင်းစွာ ပြောဆိုသော စကားရှိခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၄) မိဘကို လုပ်ကျွေးခြင်း၊ သားမယားကို ထောက်ပံ့ခြင်း၊ မရှုပ်ထွေးသော အလုပ်ကို ပြုခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၅) ဒါန (ပေးလှူခြင်း)၊ ဓမ္မစရိယ (တရားကျင့်ခြင်း)၊ ဆွေမျိုးများကို ချစ်ခြင်း၊ အပြစ်မဲ့သော အလုပ်ကို ပြုခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၆) မကောင်းမှုမှ ကြဉ်ရှောင်ခြင်း၊ သေရည်သောက်ခြင်းမှ ကြဉ်ရှောင်ခြင်း၊ တရား၌ မမေ့မလျော့ခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၇) ရိုသေခြင်း၊ နှိမ့်ချခြင်း၊ ရောင့်ရဲခြင်း၊ ကျေးဇူးသိတတ်ခြင်း၊ အခါခါ တရားနာခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၈) သည်းခံခြင်း၊ ဆုံးမလွယ်ခြင်း၊ ရဟန်းများနှင့် တွေ့ခြင်း၊ အခါခါ တရားစကားပြောခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၉) တပ (ဣန္ဒြေစောင့်ခြင်း)၊ ဗြဟ္မစရိုယ (ကာမမှ ကင်းခြင်း)၊ အရိယာသစ္စာ ၄ ပါးကို မြင်ခြင်း၊ နိဗ္ဗာန်ကို မျက်မှောက်ပြုခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        '၁၀) လောကီတရားများနှင့် တွေ့ရသော် စိတ်မတုန်လှုပ်ခြင်း၊ မပူဆွေးခြင်း၊ ကိလေသာ ကင်းစင်ခြင်း၊ ဘေးမဲ့ခြင်း — ဤသုံးပါးသည် အမြင့်ဆုံး မင်္ဂလာတည်း။',
+        'ဤသို့သော အကျင့်တို့ကို ကျင့်ကြသူတို့သည် ခပ်သိမ်းသော အရာ၌ မရှုံးမနှိမ့်ကြ။ အရပ်ရပ်၌ ချမ်းသာစွာ ရောက်ကြ၏။ ဤသည်ပင် သူတို့၏ အမြင့်ဆုံး မင်္ဂလာတည်း။',
+      ],
+      pali_body: [
+        'Evaṃ me sutaṃ — ekaṃ samayaṃ bhagavā sāvatthiyaṃ viharati jetavane anāthapiṇḍikassa ārāme.',
+        'Atha kho aññatarā devatā abhikkantāya rattiyā abhikkantavaṇṇā kevalakappaṃ jetavanaṃ obhāsetvā yena bhagavā tenupasaṅkami; upasaṅkamitvā bhagavantaṃ abhivādetvā ekamantaṃ aṭṭhāsi.',
+        '"Bahū devā manussā ca, maṅgalāni acintayuṃ;\nĀkaṅkhamānā sotthānaṃ, brūhi maṅgalamuttamaṃ."',
+        '"Asevanā ca bālānaṃ, paṇḍitānañca sevanā;\nPūjā ca pūjaneyyānaṃ, etaṃ maṅgalamuttamaṃ."',
+        '"Patirūpadesavāso ca, pubbe ca katapuññatā;\nAttasammāpaṇidhi ca, etaṃ maṅgalamuttamaṃ."',
+        '"Bāhusaccañca sippañca, vinayo ca susikkhito;\nSubhāsitā ca yā vācā, etaṃ maṅgalamuttamaṃ."',
+        '"Mātāpitu upaṭṭhānaṃ, puttadārassa saṅgaho;\nAnākulā ca kammantā, etaṃ maṅgalamuttamaṃ."',
+        '"Dānañca dhammacariyā ca, ñātakānañca saṅgaho;\nAnavajjāni kammāni, etaṃ maṅgalamuttamaṃ."',
+        '"Ārati virati pāpā, majjapānā ca saññamo;\nAppamādo ca dhammesu, etaṃ maṅgalamuttamaṃ."',
+        '"Gāravo ca nivāto ca, santuṭṭhi ca kataññutā;\nKālena dhammassavanaṃ, etaṃ maṅgalamuttamaṃ."',
+        '"Khantī ca sovacassatā, samaṇānañca dassanaṃ;\nKālena dhammasākacchā, etaṃ maṅgalamuttamaṃ."',
+        '"Tapo ca brahmacariyañca, ariyasaccāna dassanaṃ;\nNibbānasacchikiriyā ca, etaṃ maṅgalamuttamaṃ."',
+        '"Phuṭṭhassa lokadhammehi, cittaṃ yassa na kampati;\nAsokaṃ virajaṃ khemaṃ, etaṃ maṅgalamuttamaṃ."',
+        '"Etādisāni katvāna, sabbattha maparājitā;\nSabbattha sotthiṃ gacchanti, taṃ tesaṃ maṅgalamuttamaṃ."',
+      ],
+    },
+
+    'sn-metta': {
+      my: 'မေတ္တာသုတ်',
+      pali: 'Karaṇīya Metta Sutta',
+      source: 'သုတ်နိပါတ် (Sutta Nipāta 1.8) · ခုဒ္ဒကနိကာယ်',
+      context: 'ရဟန်းများ တောသို့ တရားကျင့်ရန် ဝင်ရာ၊ ရုက္ခစိုးများ နှောင့်ယှက်သဖြင့် မြတ်စွာဘုရားထံ ပြန်လာလျှောက်ရာ ဘုရားက မေတ္တာ တရားဖြင့် ဒေါသကို ဖျောက်ဖျက်ရန် ဟောကြားတော်မူသော သုတ်တော်။',
+      my_body: [
+        'ငြိမ်းအေးရာသို့ ရောက်လိုသူ၊ ကုန်ခန်းရာသို့ ရောက်လိုသူ၊ ကျင့်ကြံသင့်သော အကျင့်ရှိသူသည် — ဤသို့ ကျင့်ရ၏။',
+        'တတ်စွမ်းသူ၊ ဖြောင့်မတ်သူ၊ ကောင်းစွာ ဖြောင့်မတ်သူ၊ ဆုံးမလွယ်သူ၊ နူးညံ့သူ၊ မမာနတက်သူ။',
+        'ရောင့်ရဲသူ၊ လွယ်ကူစွာ လုပ်ကျွေးနိုင်သူ၊ လုပ်စရာ များများ မရှိသူ၊ ပေါ့ပါးသော ကျင့်ဝတ်ရှိသူ။',
+        'ငြိမ်းအေးသော ဣန္ဒြေရှိသူ၊ ပညာရှိသူ၊ မကြမ်းတမ်းသူ၊ အိမ်ထောင်စုတွင် မတွယ်တာသူ။',
+        'ပညာရှိတို့ ကဲ့ရဲ့ရမည့် အနည်းငယ်မျှ အမှုကိုမပြုသင့်။',
+        '"သတ္တဝါအားလုံး ချမ်းသာစွာ နေရပါစေ။ ဘေးကင်းပါစေ။ စိတ်ချမ်းသာ ရရှိပါစေ။"',
+        'ရှိရှိသမျှ သတ္တဝါများ — ကြောက်တတ်၊ ကြံ့ခိုင်၊ ရှည်လျား၊ ကြီးမား၊ အလယ်အလတ်၊ တိုတောင်း၊ သေးငယ်၊ ကြီးထွား — အားလုံး ချမ်းသာစွာ နေရပါစေ။',
+        'တွေ့မြင်ရသည်၊ မတွေ့မမြင်ရသည်၊ ဝေးဝေး၊ နီးနီး၌ နေသည်၊ ဖြစ်ပြီးသည်၊ ဖြစ်လာမည့်သည် — အားလုံး ချမ်းသာစွာ နေရပါစေ။',
+        'တစ်ဦးက အခြားတစ်ဦးကို လှည့်ပြားခြင်း၊ ဘယ်နေရာ၌မဆို မထီမဲ့မြင်ခြင်း၊ ဒေါသ၊ ရန်စိတ်ဖြင့် တစ်ဦးဆီ တစ်ဦး ဆင်းရဲစေခြင်း — ဘယ်တော့မှ မတောင့်တပါစေနှင့်။',
+        'အမိသည် ကိုယ်လွန်၍ တစ်ဦးတည်းသော သားကို စောင့်ရှောက်သကဲ့သို့ — သတ္တဝါအားလုံးအပေါ်၌ အကန့်အသတ်မရှိသော မေတ္တာစိတ်ကို ပွားစေရ၏။',
+        'အထက်၊ အောက်၊ ဘေးဘီ — အားလုံးသို့ အကန့်အသတ်မရှိ၊ ရန်မဲ့၊ တုန်လှုပ်မှုမဲ့သော မေတ္တာစိတ်ကို ဤလောကတွင် ပွားစေရ၏။',
+        'ရပ်နေ၊ လမ်းလျှောက်နေ၊ ထိုင်နေ၊ လျောင်းနေ — အိပ်မပျော်နေသရွေ့၊ ဤသတိကို ကျင့်ရ၏။ ဤသည်ကို ဗြဟ္မဝိဟာရ (နတ်ပြည်၌ နေရာ) ဟုဆို၏။',
+        'အယူဝါဒနှင့် မယှက်နွယ်၊ သီလရှိ၊ အသိဥာဏ်ရှိ၊ ကာမတွင် တွယ်တာမှု ကင်းရှင်း၍ ဇာတိ (ပြန်ဖြစ်ခြင်း) ကို ဘယ်တော့မှ မခံရ။',
+      ],
+      pali_body: [
+        'Karaṇīyamatthakusalena, yantasantaṃ padaṃ abhisamecca;\nSakko ujū ca suhujū ca, sūvaco cassa mudu anatimānī.',
+        'Santussako ca subharo ca, appakicco ca sallahukavutti;\nSantindriyo ca nipako ca, appagabbho kulesvananugiddho.',
+        'Na ca khuddamācare kiñci, yena viññū pare upavadeyyuṃ;\nSukhino va khemino hontu, sabbasattā bhavantu sukhitattā.',
+        'Ye keci pāṇabhūtatthi, tasā vā thāvarā vanavasesā;\nDīghā vā ye va mahantā, majjhimā rassakā aṇukathūlā.',
+        'Diṭṭhā vā ye va adiṭṭhā, ye va dūre vasanti avidūre;\nBhūtā va sambhavesī va, sabbasattā bhavantu sukhitattā.',
+        'Na paro paraṃ nikubbetha, nātimaññetha katthaci na kañci;\nByārosanā paṭighasaññā, nāññamaññassa dukkhamiccheyya.',
+        'Mātā yathā niyaṃ puttamāyusā ekaputtamanurakkhe;\nEvampi sabbabhūtesu, mānasaṃ bhāvaye aparimāṇaṃ.',
+        'Mettañca sabbalokasmi, mānasaṃ bhāvaye aparimāṇaṃ;\nUddhaṃ adho ca tiriyañca, asambādhaṃ averamasapattaṃ.',
+        'Tiṭṭhaṃ caraṃ nisinno va, sayāno yāvatāssa vitamiddho;\nEtaṃ satiṃ adhiṭṭheyya, brahmametaṃ vihāramidhamāhu.',
+        'Diṭṭhiñca anupaggamma, sīlavā dassanena sampanno;\nKāmesu vineyya gedhaṃ, na hi jātuggabbhaseyya punaretīti.',
+      ],
+    },
+
+    'sn-dhammacakka': {
+      my: 'ဓမ္မစကြာပဝတ္တနသုတ်',
+      pali: 'Dhammacakkappavattana Sutta',
+      source: 'သံယုတ္တနိကာယ် (Saṃyutta Nikāya 56.11) · မဟာဝဂ်',
+      context: 'ဗောဓိပညာ ရရှိပြီးနောက် မြတ်စွာဘုရားရှင် ဟောကြားတော်မူသော ပထမဆုံး တရားတော်။ ဣသိပတန (မိဂဒါဝုန်)၌ ငါးဦးသော အာဠကာဠာမ တပည့်တော်များအား ဟော၏။ လမ်း ၂ ခုကို ရှောင်၍ မဇ္ဈိမပဋိပဒါ (အလယ်လမ်း) ကို ဖော်ပြသည်။',
+      my_body: [
+        'ဤသို့ ငါကြားနာခဲ့ရ၏။ တစ်ခါက မြတ်စွာဘုရားသည် ဗာရာဏသီပြည်၊ ဣသိပတန မိဂဒါဝုန်၌ သီတင်းသုံးနေတော်မူ၏။',
+        'ထိုအခါ မြတ်စွာဘုရားသည် ရဟန်း ငါးဦးအား မိန့်တော်မူ၏။',
+        '"ရဟန်းတို့ — ကာမ၏ ချမ်းသာ၌ တွယ်တာ၍ နစ်မွန်းခြင်း၊ ကိုယ်ကို ပင်ပန်းစွာ ညှင်းဆဲ၍ တပကျင့်ခြင်း — ဤအစွန်း ၂ ပါးကို ရဟန်းသည် မကျင့်သင့်။ ဤအစွန်း ၂ ပါးကို ရှောင်၍ တထာဂတသည် အလယ်လမ်း (မဇ္ဈိမပဋိပဒါ) ကို ရရှိထား၏။ ဤအလယ်လမ်းသည် စက္ခုကို ဖြစ်စေ၏။ ဉာဏ်ကို ဖြစ်စေ၏။ ငြိမ်းအေးခြင်း၊ ဉာဏ်ရရှိခြင်း၊ သမ္ဗောဓိ၊ နိဗ္ဗာန်သို့ ဆောင်ကြဉ်း၏။"',
+        '"အလယ်လမ်း (မဂ္ဂင် ၈ ပါး) ဟူသည် — မှန်ကန်သော အယူ (သမ္မာဒိဋ္ဌိ)၊ မှန်ကန်သော အကြံ (သမ္မာသင်္ကပ္ပ)၊ မှန်ကန်သော စကား (သမ္မာဝါစာ)၊ မှန်ကန်သော အလုပ် (သမ္မာကမ္မန္တ)၊ မှန်ကန်သော အသက်မွေးမှု (သမ္မာအာဇီဝ)၊ မှန်ကန်သော ကြိုးစားမှု (သမ္မာဝါယာမ)၊ မှန်ကန်သော သတိ (သမ္မာသတိ)၊ မှန်ကန်သော တည်ကြည်မှု (သမ္မာသမာဓိ) — ဤ ၈ ပါးတည်း။"',
+        '"ရဟန်းတို့ — ဤသည်ကား ဒုက္ခအရိယာသစ္စာ။ ဇာတိ (ပြန်ဖြစ်ခြင်း) သည် ဒုက္ခ။ ဇရာ (အိုမင်းခြင်း) သည် ဒုက္ခ။ ဗျာဓိ (နာမကျန်းခြင်း) သည် ဒုက္ခ။ မရဏ (သေခြင်း) သည် ဒုက္ခ။ မခစ်သော အရာနှင့် တွေ့ရခြင်း၊ ချစ်သော အရာနှင့် ခွဲရခြင်း၊ လိုချင်၍ မရခြင်း — အားလုံး ဒုက္ခ။ ချုပ်လျှင် ဥပါဒါနက္ခန္ဓာ ငါးပါးသည် ဒုက္ခ။"',
+        '"ဤသည်ကား ဒုက္ခ၏ အကြောင်း (သမုဒယ) အရိယာသစ္စာ။ ဘဝသစ်သို့ ဆောင်ကြဉ်း၍ ချမ်းသာမြတ်နိုးမှုနှင့် ယှဉ်သော တဏှာသည် — ကာမတဏှာ၊ ဘဝတဏှာ၊ ဝိဘဝတဏှာ။"',
+        '"ဤသည်ကား ဒုက္ခ၏ ချုပ်ငြိမ်းရာ (နိရောဓ) အရိယာသစ္စာ။ တဏှာကို ကြွင်းမဲ့ ချုပ်ငြိမ်း၍ လွှတ်ခြင်း၊ စွန့်ခြင်း၊ ငြိမ်းအေးခြင်း — နိဗ္ဗာန်တည်း။"',
+        '"ဤသည်ကား ဒုက္ခ၏ ချုပ်ငြိမ်းရာသို့ ဆောင်ကြဉ်းသော အကျင့် (မဂ္ဂ) အရိယာသစ္စာ။ အထက်ဆိုခဲ့သော အလယ်လမ်း (မဂ္ဂင် ၈ ပါး)။"',
+        'ဤသို့ မြတ်စွာဘုရားသည် ဟောကြားခဲ့ရာ ကောဏ္ဍညသည် "ဖြစ်ခြင်း သဘောရှိသမျှသည် ချုပ်ခြင်း သဘောရှိ၏" ဟု ဓမ္မစက္ခု (တရားမြင်ခြင်း) ရရှိတော်မူ၏။',
+        'ထိုအခါ မြတ်စွာဘုရားက "ကောဏ္ဍညသည် သိပြီ။ ကောဏ္ဍညသည် သိပြီ" ဟု ဆိုတော်မူသည်။ ဤသို့ဖြင့် ကောဏ္ဍညသည် "အညာသိကောဏ္ဍည" ဟု အမည်တင်ခဲ့ရ၏။',
+      ],
+      pali_body: [
+        'Evaṃ me sutaṃ — ekaṃ samayaṃ bhagavā bārāṇasiyaṃ viharati isipatane migadāye.',
+        'Tatra kho bhagavā pañcavaggiye bhikkhū āmantesi.',
+        '"Dveme, bhikkhave, antā pabbajitena na sevitabbā. Yo cāyaṃ kāmesu kāmasukhallikānuyogo — hīno gammo pothujjaniko anariyo anatthasaṃhito. Yo cāyaṃ attakilamathānuyogo — dukkho anariyo anatthasaṃhito. Ete kho, bhikkhave, ubho ante anupagamma majjhimā paṭipadā tathāgatena abhisambuddhā."',
+        '"Ayameva ariyo aṭṭhaṅgiko maggo, seyyathidaṃ — sammādiṭṭhi, sammāsaṅkappo, sammāvācā, sammākammanto, sammāājīvo, sammāvāyāmo, sammāsati, sammāsamādhi."',
+        '"Idaṃ kho pana, bhikkhave, dukkhaṃ ariyasaccaṃ — jātipi dukkhā, jarāpi dukkhā, byādhipi dukkho, maraṇampi dukkhaṃ, appiyehi sampayogo dukkho, piyehi vippayogo dukkho, yampicchaṃ na labhati tampi dukkhaṃ — saṃkhittena pañcupādānakkhandhā dukkhā."',
+        '"Idaṃ kho pana, bhikkhave, dukkhasamudayaṃ ariyasaccaṃ — yāyaṃ taṇhā ponobbhavikā nandirāgasahagatā tatratatrābhinandinī, seyyathidaṃ — kāmataṇhā, bhavataṇhā, vibhavataṇhā."',
+        '"Idaṃ kho pana, bhikkhave, dukkhanirodhaṃ ariyasaccaṃ — yo tassāyeva taṇhāya asesavirāganirodho cāgo paṭinissaggo mutti anālayo."',
+        '"Idaṃ kho pana, bhikkhave, dukkhanirodhagāminī paṭipadā ariyasaccaṃ — ayameva ariyo aṭṭhaṅgiko maggo."',
+        '"Yaṃ kiñci samudayadhammaṃ, sabbaṃ taṃ nirodhadhammanti."',
+      ],
+    },
+
+    'an-kalama': {
+      my: 'ကာလာမသုတ်',
+      pali: 'Kālāma Sutta (Kesamutti)',
+      source: 'အင်္ဂုတ္တရနိကာယ် (Aṅguttara Nikāya 3.65) · တိကနိပါတ်',
+      context: 'ကာလာမမင်းသားများသည် ဆရာအမျိုးမျိုးက အယူဝါဒ မတူသည်များ ဟောကြားသဖြင့် ရွှေ့ဆိုင်းနေ၏။ ဘုရားထံ ချဉ်းကပ်၍ "ဘယ်ဟာ မှန်သနည်း၊ ဘယ်ဟာ မှားသနည်း" ဟု လျှောက်ရာ ဘုရားက အသိပညာဆိုင်ရာ လွတ်လပ်စွာ စဉ်းစားခြင်း၏ လမ်းညွှန်ကို ဟောကြားတော်မူ၏။',
+      my_body: [
+        'တစ်ခါက မြတ်စွာဘုရားသည် ကောသလပြည်၌ လှည့်လည်ရင်း ကာလာမမင်းသားများ၏ နိဂုံးဖြစ်သော ကေသမုတ်နိဂုံးသို့ ရောက်တော်မူ၏။',
+        'ကာလာမတို့က "အသျှင်ဘုရား — များစွာသော ဆရာများ လာရောက်၍ တစ်ဦးက မိမိအယူဝါဒကိုသာ ချီးမြှင့်ကာ အခြားသူတို့ကို ကဲ့ရဲ့ကုန်၏။ ကျွန်တော်မျိုးတို့ တွေဝေနေရ၏ — ဘယ်သူ မှန်၊ ဘယ်သူ မှား သိလို" ဟု လျှောက်၏။',
+        'မြတ်စွာဘုရားက "ကာလာမတို့ — သင်တို့ တွေဝေခြင်းသည် သင့်တော်၏။ လာပါ။ ကာလာမတို့ — မယုံကြည်ကြပါနှင့် —',
+        '၁) အဆက်အဆက် ကြားဖူးသည်ဟူ၍ — မယုံနှင့်။',
+        '၂) ရိုးရာအားဖြင့် ဖြစ်လာသည်ဟူ၍ — မယုံနှင့်။',
+        '၃) စကားလုံးများ ပြောနေကြသည်ဟူ၍ — မယုံနှင့်။',
+        '၄) ကျမ်းစာတွင် ရေးထားသည်ဟူ၍ — မယုံနှင့်။',
+        '၅) ကျိုးကြောင်း ဆင်ခြင်တွက်ချက်၍ ရသည်ဟူ၍ — မယုံနှင့်။',
+        '၆) နိဂမန ဆွဲ၍ ရသည်ဟူ၍ — မယုံနှင့်။',
+        '၇) ပြင်ပ အသွင်အပြင်၍ ရသည်ဟူ၍ — မယုံနှင့်။',
+        '၈) မိမိအယူဝါဒနှင့် ကိုက်ညီသည်ဟူ၍ — မယုံနှင့်။',
+        '၉) ပြောသူ အသွင်ပြင် ကိုက်ညီသည်ဟူ၍ — မယုံနှင့်။',
+        '၁၀) "ငါတို့၏ ဆရာ ဖြစ်၏" ဟူ၍ — မယုံနှင့်။',
+        '"ကာလာမတို့ — မိမိကိုယ်တိုင် သိသောအခါ — ဤတရားများသည် အကုသိုလ်၊ ကဲ့ရဲ့ရာ၊ ပညာရှိတို့ ကဲ့ရဲ့ဖွယ်၊ ခံစားလျှင် ဆင်းရဲ၊ အနစ်နာ ဖြစ်စေ၏ ဟု သိသောအခါ ထိုတရားများကို စွန့်ပယ်လော့။',
+        '"ကာလာမတို့ — မိမိကိုယ်တိုင် သိသောအခါ — ဤတရားများသည် ကုသိုလ်၊ မကဲ့ရဲ့ဖွယ်၊ ပညာရှိတို့ ချီးမွမ်းဖွယ်၊ ခံစားလျှင် ချမ်းသာ၊ အနစ်နာ ဖြစ်စေ၏ ဟု သိသောအခါ ထိုတရားများကို လက်ခံ၍ ကျင့်ကြံပါ။"',
+      ],
+      pali_body: [
+        '"Etha tumhe, kālāmā, mā anussavena, mā paramparāya, mā itikirāya, mā piṭakasampadānena, mā takkahetu, mā nayahetu, mā ākāraparivitakkena, mā diṭṭhinijjhānakkhantiyā, mā bhabbarūpatāya, mā samaṇo no garūti."',
+        '"Yadā tumhe, kālāmā, attanāva jāneyyātha — ime dhammā akusalā, ime dhammā sāvajjā, ime dhammā viññugarahitā, ime dhammā samattā samādinnā ahitāya dukkhāya saṃvattantīti — atha tumhe, kālāmā, pajaheyyātha."',
+        '"Yadā tumhe, kālāmā, attanāva jāneyyātha — ime dhammā kusalā, ime dhammā anavajjā, ime dhammā viññuppasatthā, ime dhammā samattā samādinnā hitāya sukhāya saṃvattantīti — atha tumhe, kālāmā, upasampajja vihareyyātha."',
+      ],
+    },
+
+    'kp-ratana': {
+      my: 'ရတနသုတ်',
+      pali: 'Ratana Sutta',
+      source: 'ခုဒ္ဒကပါဌ (Khuddakapāṭha 6) · သုတ်နိပါတ်တွင်လည်း (Sn 2.1)',
+      context: 'ဝေသာလီပြည်၌ ဘေးအန္တရာယ် ၃ ပါး (ငတ်မွတ်ခြင်း၊ ဘေးရုပ်ဆိုးများ၊ ရောဂါ) ကျရောက်ရာ မြတ်စွာဘုရားထံ လျှောက်ထား၍ အာနန္ဒာအား ဤသုတ်ဖြင့် ရွတ်ဖတ်စေတော်မူသည်။ ရတနာ ၃ ပါး (ဗုဒ္ဓ၊ ဓမ္မ၊ သံဃ) ၏ ဂုဏ်များကို ချီးမြှင့်ရွတ်ဆိုသည်။ ရန်အန္တရာယ်ကာကွယ်ရာ ပရိတ်တစ်ခု။',
+      my_body: [
+        'ဤအရပ်၌ စုဝေးရောက်ရှိကုန်သော ဘုမ္မ (မြေ)၊ အာကာသ (ကောင်းကင်) ဘုံ၌ နေသော နတ်အားလုံး — ချမ်းသာစွာ ရှိကြပါစေ။ တစ်ခုစိုက်၍ ငါ့စကားကို နာကြပါ။',
+        'အားလုံးသော နတ်တို့ ကျေးဇူးသိတတ်စွာ နာယူပါ။ လူသားများအား မေတ္တာဖြင့် ကာကွယ်ပါ။ နေ့ရော ညပါ ပူဇော်ကုန်သော ဤသူတို့အား ဂရုစိုက်ပါ။',
+        '"ဤဘဝတွင်ဖြစ်စေ၊ တခြားဘဝတွင်ဖြစ်စေ၊ နတ်ပြည်တွင်ဖြစ်စေ — ဗုဒ္ဓနှင့် တူသော ရတနာမရှိ။ ဤသည်ကား ဗုဒ္ဓရတနာ၌ရှိသော အထူးဂုဏ်။ ဤသစ္စာဖြင့် ဘေးအန္တရာယ်များ ငြိမ်းစေပါ။"',
+        '"ငြိမ်းအေးခြင်း၊ ရာဂကင်းခြင်း၊ အသေမရှိခြင်း၊ မြတ်ခြင်း — ဤသည်တို့ကို သာကျမင်းသည် ဈာန်ဖြင့် ရရှိတော်မူသည်။ ထိုတရားနှင့် တူသော အရာမရှိ။ ဤသည်ကား ဓမ္မရတနာ၌ရှိသော အထူးဂုဏ်။ ဤသစ္စာဖြင့် ဘေးအန္တရာယ်များ ငြိမ်းစေပါ။"',
+        '"ပညာရှိတို့က ချီးမြှင့်ကုန်သော ပုဂ္ဂိုလ်ရှစ်ဦး၊ တွဲ့လျှင် တွဲ့စုံ လေးတွဲ — သောတာပန်၊ သကဒါဂါမ်၊ အနာဂါမ်၊ အရဟန်္တ — ဤသည်တို့သည် ဒါန၏ အသီးအပွင့်ကို ဖြစ်စေတတ်ကုန်၏။ ဤသည်ကား သံဃရတနာ၌ရှိသော အထူးဂုဏ်။ ဤသစ္စာဖြင့် ဘေးအန္တရာယ်များ ငြိမ်းစေပါ။"',
+        '"ကာမတွယ်တာမှုကို ဖျက်ဆီး၍ မြတ်ဗုဒ္ဓ၏ တရားတော်၌ တည်ကြည်စွာ ကြိုးစားကုန်သော ရဟန္တာတို့သည် — အသေမရှိ နိဗ္ဗာန်၌ ပျော်မွေ့စွာ နေထိုင်ကုန်၏။ ဤသည်ကား သံဃရတနာ၌ရှိသော အထူးဂုဏ်။ ဤသစ္စာဖြင့် ဘေးအန္တရာယ်များ ငြိမ်းစေပါ။"',
+        '(ဂါထာ ၁၇ ဂါထာ ရှိသည်။ ကျန်ဂါထာများနှင့် အပြည့်အစုံကို "🌐 SuttaCentral မှ အပြည့် ရယူ" ခလုတ်ဖြင့် app ထဲသို့ ရယူနိုင်ပါသည်။)',
+      ],
+      pali_body: [
+        'Yānīdha bhūtāni samāgatāni, bhummāni vā yāni va antalikkhe;\nSabbeva bhūtā sumanā bhavantu, athopi sakkacca suṇantu bhāsitaṃ.',
+        'Yaṃ kiñci vittaṃ idha vā huraṃ vā, saggesu vā yaṃ ratanaṃ paṇītaṃ;\nNa no samaṃ atthi tathāgatena, idampi buddhe ratanaṃ paṇītaṃ;\nEtena saccena suvatthi hotu.',
+        'Khayaṃ virāgaṃ amataṃ paṇītaṃ, yadajjhagā sakyamunī samāhito;\nNa tena dhammena samatthi kiñci, idampi dhamme ratanaṃ paṇītaṃ;\nEtena saccena suvatthi hotu.',
+        'Ye puggalā aṭṭha sataṃ pasatthā, cattāri etāni yugāni honti;\nTe dakkhiṇeyyā sugatassa sāvakā, etesu dinnāni mahapphalāni;\nIdampi saṅghe ratanaṃ paṇītaṃ, etena saccena suvatthi hotu.',
+      ],
+
+    },
+
+    'dn-sigalovada': {
+      my: 'သိင်္ဂါလောဝါဒသုတ်',
+      pali: 'Sigālovāda Sutta',
+      source: 'ဒီဃနိကာယ် (Dīgha Nikāya 31) · ပါထိကဝဂ်',
+      context: 'သိင်္ဂါလ ဟူသော အိမ်ရှင်လူငယ်တစ်ဦးက အရပ် ၆ မျက်နှာသို့ ရှိခိုးနေရာ မြတ်စွာဘုရားက အဓိပ္ပါယ်အသစ်ကို ဟောကြားခြင်း။ လူ့ဝတ်ကျင့်၏ ကျမ်း (ဂိဟိဝိနယ) ဟုခေါ်၏။ လူသိအများဆုံး နှစ်သက်သော လူ့ဆွေ့ဇာတ်ဆိုင်ရာ သုတ်တစ်ခု။',
+      my_body: [
+        'တစ်ခါက မြတ်စွာဘုရားသည် ရာဇဂြိုဟ်ပြည်၊ ဝေဠုဝန်ကျောင်း၌ သီတင်းသုံးနေတော်မူ၏။',
+        'ထိုအခါ သိင်္ဂါလ ဟူသော အိမ်ရှင်လူငယ်သည် နံနက်ခင်း၌ ရေချိုးပြီး အရပ်ခြောက်မျက်နှာ (အရှေ့၊ တောင်၊ အနောက်၊ မြောက်၊ အောက်၊ အထက်) သို့ လက်အုပ်ချီ၍ ရှိခိုးနေ၏။',
+        'မြတ်စွာဘုရားက "သိင်္ဂါလ — ငါ့ဘုန်းတော်၌ အရပ်ခြောက်မျက်နှာ၏ အနက်သည် — အရှေ့ = မိဘ။ တောင် = ဆရာ။ အနောက် = ဇနီးမောင်နှံ။ မြောက် = မိတ်ဆွေ။ အောက် = အလုပ်လုပ်သူ။ အထက် = ရဟန်း/တရားပညာရှိ။"',
+        '**မိဘအား တာဝန် (၅ ချက်):** ၁) ကျွေးမွေးမည်။ ၂) မိမိတာဝန်ကို ကျေပွန်စွာ ဆောင်ရွက်မည်။ ၃) မိသားစုစဉ်ဆက်ကို ထိန်းသိမ်းမည်။ ၄) မိမိအမွေကို ထိန်းမည်။ ၅) မိဘသေဆုံးပါက အလှူဒါန ပြုမည်။',
+        '**ဆရာအား တာဝန် (၅ ချက်):** ၁) ရိုသေမည်။ ၂) ဆီးကြိုမည်။ ၃) စိတ်အားထက်သန်စွာ လေ့လာမည်။ ၄) စေခိုင်း၍ ချက်ချင်း လုပ်မည်။ ၅) အနှစ်သာရဖြင့် သင်ယူမည်။',
+        '**ဇနီးအား တာဝန် (၅ ချက်):** ၁) ချီးမြှင့်မည်။ ၂) မထီမဲ့မြင်မပြု။ ၃) မဖောက်ပြန်။ ၄) အာဏာအခွင့်ကို ပေးမည်။ ၅) လက်ဝတ်ရတနာဖြင့် ဂုဏ်ပြုမည်။',
+        '**မိတ်ဆွေအား တာဝန် (၅ ချက်):** ၁) ဒါန။ ၂) ချစ်ခင်စွာ ပြောဆိုခြင်း။ ၃) အကျိုးရှိစွာ လုပ်ဆောင်ပေးခြင်း။ ၄) မိမိကိုယ်နှင့် တူညီစွာ ဆက်ဆံခြင်း။ ၅) စကားတည်ကြည်ခြင်း။',
+        '**အလုပ်လုပ်သူအား တာဝန် (၅ ချက်):** ၁) စွမ်းအားနှင့်အညီ လုပ်ငန်းပေးမည်။ ၂) စားစရာ၊ လုပ်ခ ပေးမည်။ ၃) နာမကျန်းသောအခါ ကုသမည်။ ၄) မွန်မြတ်သော အစားအစာ ဝေမည်။ ၅) အခါအားလျော်စွာ အနားပေးမည်။',
+        '**ရဟန်း/ဆရာအား တာဝန် (၅ ချက်):** ၁) မေတ္တာနှင့် အလုပ်ဆောင်။ ၂) မေတ္တာနှင့် စကားပြော။ ၃) မေတ္တာနှင့် စဉ်းစား။ ၄) အိမ်ကို လွတ်လွတ်လပ်လပ် ဖွင့်ထား။ ၅) ပစ္စည်း ၄ ပါးဖြင့် ကုသိုလ်ပြု။',
+        'ဤသို့သော ကျင့်ဝတ်ကို လိုက်နာသူသည် အရပ်ခြောက်မျက်နှာလုံးကို လုံခြုံစွာ ကာကွယ်ထား၍ ချမ်းသာစွာ နေထိုင်ရ၏။',
+      ],
+      pali_body: [
+        'Yato kho, gahapatiputta, ariyasāvakassa cattāro kammakilesā pahīnā honti, catūhi ca ṭhānehi pāpakammaṃ na karoti, chahi ca bhogānaṃ apāyamukhāni na sevati, so evaṃ cuddasa pāpakāpagato chaddisāpaṭicchādī ubholokavijayāya paṭipanno hoti.',
+        'Puratthimā disā mātāpitaro veditabbā, dakkhiṇā disā ācariyā veditabbā, pacchimā disā puttadārā veditabbā, uttarā disā mittāmaccā veditabbā, heṭṭhimā disā dāsakammakarā veditabbā, uparimā disā samaṇabrāhmaṇā veditabbā.',
+      ],
+
+    },
+
+    'sn-anatta': {
+      my: 'အနတ္တလက္ခဏသုတ်',
+      pali: 'Anattalakkhaṇa Sutta',
+      source: 'သံယုတ္တနိကာယ် (Saṃyutta Nikāya 22.59) · ခန္ဓဝဂ်',
+      context: 'ဓမ္မစကြာဟော ၅ ရက်အကြာတွင် အာဠကာဠာမ ငါးဦးသော တပည့်တော်များအား ဟောကြားသော ဒုတိယ တရားတော်။ ခန္ဓာ ၅ ပါးသည် အနတ္တ (ငါဆိုသည် မဟုတ်) ကို ဟော၍ ငါးဦးလုံး ရဟန္တာဖြစ်ကုန်၏။',
+      my_body: [
+        '"ရဟန်းတို့ — ရုပ်သည် အနတ္တ (ငါ မဟုတ်) ဖြစ်၏။ အကယ်၍ ရုပ်သည် အတ္တ (ငါ) ဖြစ်ရလျှင် ရုပ်သည် နာမကျန်းသို့ မရောက်နိုင်။ ‘ငါ့ရုပ်သည် ဤသို့ ဖြစ်စေ၊ ဤသို့ မဖြစ်စေ’ ဟု အလိုရှိ၍ ရနိုင်။ ရုပ်သည် အနတ္တ ဖြစ်၍သာ ရုပ်သည် နာမကျန်းသို့ ရောက်၏။ ‘ငါ့ရုပ်သည် ဤသို့ဖြစ်စေ’ ဟု အလိုရှိ၍ မရ။"',
+        '"ဝေဒနာ (ခံစားမှု) သည် အနတ္တ။ သညာ (မှတ်သားမှု) သည် အနတ္တ။ သင်္ခါရ (ပြုပြင်မှုများ) သည် အနတ္တ။ ဝိညာဏ် (သိမှု) သည် အနတ္တ။ အားလုံး ထို့အတူ။"',
+        '"ရဟန်းတို့ — ဤအရာကို ဘယ်လိုထင်သနည်း? ရုပ်သည် အမြဲတမ်း (နိစ္စ) ဖြစ်၏လော? မဖြစ်ပါ။ အမြဲမတည်သည်၊ ဒုက္ခဖြစ်လော၊ ချမ်းသာဖြစ်လော? ဒုက္ခ။ ဒုက္ခ၊ ပြောင်းလဲ ဖျက်ဆီးသည်ကို ‘ဤသည် ငါ့ဟာ၊ ဤသည် ငါ၊ ဤသည် ငါ့အတ္တ’ ဟု မြင်ရမလား? မမြင်နိုင်ပါ။"',
+        '(ဝေဒနာ၊ သညာ၊ သင်္ခါရ၊ ဝိညာဏ်နှင့် တူညီစွာ ဆွေးနွေးတော်မူသည်)',
+        '"ထို့ကြောင့် ရဟန်းတို့ — ရုပ် အားလုံး — အတိတ်၊ အနာဂတ်၊ ပစ္စုပ္ပန်၊ အတွင်း၊ အပြင်၊ ကြမ်း၊ ချောမွေ့၊ ယုတ်နိမ့်၊ မြင့်မြတ်၊ ဝေး၊ နီး — အားလုံးကို ‘ဤသည် ငါ့ဟာ မဟုတ်၊ ဤသည် ငါ မဟုတ်၊ ဤသည် ငါ့အတ္တ မဟုတ်’ ဟု ဟုတ်တိုင်း ဉာဏ်ဖြင့် မြင်ရ၏။"',
+        '"ဤသို့ ရှုမြင်၍ အာသဝေါများမှ လွတ်၏။ ‘ငါ လွတ်ပြီ’ ဟု သိ၏။ ‘ဇာတိ ကုန်ပြီ။ ဗြဟ္မစရိုယ ရောက်ပြီ။ ကရိုးရမည့်အမှုကို ကရိုးပြီ။ ဤဘဝထက် တခြားဘဝ မရှိတော့’ ဟု ဟုတ်တိုင်း သိ၏။"',
+        'ဤသို့ ဟောကြားခဲ့ရာ ရဟန်း ငါးဦးလုံး — အာသဝေါများမှ လွတ်၍ အရဟတ်ဖိုလ်သို့ ရောက်ကုန်၏။',
+      ],
+      pali_body: [
+        'Rūpaṃ, bhikkhave, anattā. Rūpañca hidaṃ, bhikkhave, attā abhavissa, nayidaṃ rūpaṃ ābādhāya saṃvatteyya, labbhetha ca rūpe — ‘evaṃ me rūpaṃ hotu, evaṃ me rūpaṃ mā ahosī’ti.',
+        'Vedanā anattā... Saññā anattā... Saṅkhārā anattā... Viññāṇaṃ anattā...',
+        'Taṃ kiṃ maññatha, bhikkhave, rūpaṃ niccaṃ vā aniccaṃ vāti? Aniccaṃ, bhante. Yaṃ panāniccaṃ dukkhaṃ vā taṃ sukhaṃ vāti? Dukkhaṃ, bhante.',
+        'Tasmātiha, bhikkhave, yaṃ kiñci rūpaṃ atītānāgatapaccuppannaṃ... sabbaṃ rūpaṃ ‘netaṃ mama, nesohamasmi, na meso attā’ti evametaṃ yathābhūtaṃ sammappaññāya daṭṭhabbaṃ.',
+      ],
+
+    },
+
+    'sn-aditta': {
+      my: 'အာဒိတ္တပရိယာယသုတ် (မီးလောင်နေသော သုတ်)',
+      pali: 'Ādittapariyāya Sutta',
+      source: 'သံယုတ္တနိကာယ် (Saṃyutta Nikāya 35.28) · သဠာယတနဝဂ်',
+      context: 'ဂယာသီသ တောင်၌ မြတ်စွာဘုရားသည် ရဟန်း ၁၀၀၀ (ဥရုဝေလ ကဿပ တပည့်များ) အား ဤသုတ်ကို ဟော၏။ ရဟန်း ၁၀၀၀ လုံး နာယူပြီး ရဟန္တာဖြစ်ကုန်၏။ ဗုဒ္ဓ၏ တတိယ တရားတော်။',
+      my_body: [
+        '"ရဟန်းတို့ — အားလုံးသည် မီးလောင်နေ၏။ ဘယ်ဟာအားလုံးလဲ?"',
+        '"မျက်စိသည် မီးလောင်နေ၏။ ရုပ်များ မီးလောင်နေ၏။ မျက်စိသိမှု (စက္ခုဝိညာဏ်) မီးလောင်နေ၏။ မျက်စိတွေ့ခြင်း (စက္ခုသမ္ဖဿ) မီးလောင်နေ၏။ မျက်စိတွေ့မှုကြောင့် ဖြစ်လာသော ခံစားမှု (ချမ်းသာ၊ ဆင်းရဲ၊ မဲ့) — မီးလောင်နေ၏။"',
+        '"ဘယ်မီးဖြင့် လောင်နေသနည်း? ရာဂ၏ မီး၊ ဒေါသ၏ မီး၊ မောဟ၏ မီး၊ ဇာတိ ဇရာ မရဏ၊ ငိုကြွေး ဆင်းရဲ ပူဆွေးမှုတို့၏ မီးဖြင့် လောင်နေ၏ ဟု ငါဆို၏။"',
+        '"နား၊ နှာခေါင်း၊ လျှာ၊ ကိုယ်၊ စိတ် — အားလုံး တူညီစွာ မီးလောင်နေ၏။ ၎င်းတို့၏ အာရုံများ၊ သိမှုများ၊ တွေ့မှုများ၊ ခံစားမှုများ — အားလုံး မီးလောင်နေ၏။"',
+        '"ဤသို့ မြင်လျှင် — ကျင့်ကြံသော အရိယာသာဝကသည် မျက်စိ၌ ငြီးငွေ့၏။ ရုပ်၌၊ သိမှု၌၊ တွေ့ခြင်း၌၊ ခံစားမှု၌ ငြီးငွေ့၏။ နား၊ နှာ၊ လျှာ၊ ကိုယ်၊ စိတ်၌ တူညီစွာ ငြီးငွေ့၏။"',
+        '"ငြီးငွေ့ခြင်းဖြင့် ရာဂကင်း၏။ ရာဂကင်းခြင်းဖြင့် လွတ်၏။ လွတ်၍ ‘ငါ လွတ်ပြီ’ ဟု ဉာဏ်ဖြင့် သိ၏။ ‘ဇာတိ ကုန်ပြီ။ ဗြဟ္မစရိုယ ရောက်ပြီ။ ကရိုးရမည့်အမှုကို ကရိုးပြီ။ ဤဘဝထက် တခြားဘဝ မရှိတော့’ ဟု သိ၏။"',
+        'ဤသို့ ဟောကြားခဲ့ရာ ရဟန်း ၁၀၀၀ လုံး အာသဝေါများမှ လွတ်၍ ရဟတ်ဖိုလ်သို့ ရောက်ကုန်၏။',
+      ],
+      pali_body: [
+        'Sabbaṃ, bhikkhave, ādittaṃ. Kiñca, bhikkhave, sabbaṃ ādittaṃ?',
+        'Cakkhu ādittaṃ, rūpā ādittā, cakkhuviññāṇaṃ ādittaṃ, cakkhusamphasso āditto...',
+        'Kena ādittaṃ? Rāgagginā dosagginā mohagginā ādittaṃ; jātiyā jarāya maraṇena sokehi paridevehi dukkhehi domanassehi upāyāsehi ādittanti vadāmi.',
+        'Evaṃ passaṃ, bhikkhave, sutavā ariyasāvako cakkhusmimpi nibbindati... Nibbindaṃ virajjati; virāgā vimuccati; vimuttasmiṃ vimuttamiti ñāṇaṃ hoti.',
+      ],
+
+    },
+
+    'mn-anapanasati': {
+      my: 'အာနာပါနသတိသုတ်',
+      pali: 'Ānāpānasati Sutta',
+      source: 'မဇ္ဈိမနိကာယ် (Majjhima Nikāya 118) · ဥပရိပဏ္ဏာသ',
+      context: 'ဝါဆိုသုံးလ ဖြတ်၍ မြတ်စွာဘုရားနှင့် ရဟန်းသံဃာ တစ်ရာဦးက ဟောကြားခဲ့သော အာနာပါနသတိ (ဝင်ထွက်လေ သတိပွား) ကို အသေးစိတ် ဖော်ပြသည်။ သတိပဋ္ဌာန် ၄ ပါးလုံးကို အာနာပါန ဖြင့် ဖြည့်ဆည်းနိုင်သည်ကို ဟော။',
+      my_body: [
+        '"ရဟန်းတို့ — အာနာပါနသတိကို လေ့ကျင့်ခြင်း၊ ပွားများခြင်းသည် ကြီးမြတ်သော အသီးအပွင့်ကို ဖြစ်စေ၏။ သတိပဋ္ဌာန် ၄ ပါးကို ဖြည့်ဆည်း၏။ သတိပဋ္ဌာန် ၄ ပါးကို ဖြည့်ဆည်းလျှင် ဗောဇ္ဈင် ၇ ပါးကို ဖြည့်ဆည်း၏။ ဗောဇ္ဈင် ၇ ပါးကို ဖြည့်ဆည်းလျှင် ဝိဇ္ဇာ-ဝိမုတ္တိ (ဉာဏ်-လွတ်လပ်ခြင်း) ကို ဖြည့်ဆည်း၏။"',
+        '**၁၆ ချက် အာနာပါန ကျင့်စဉ်:**',
+        '၁) ရှည်စွာ ဝင်လျှင် "ရှည်စွာ ဝင်နေ၏" ဟု သိ၏။ ရှည်စွာ ထွက်လျှင် "ရှည်စွာ ထွက်နေ၏" ဟု သိ၏။',
+        '၂) တိုစွာ ဝင်လျှင် "တိုစွာ ဝင်နေ၏" ဟု သိ၏။ တိုစွာ ထွက်လျှင် "တိုစွာ ထွက်နေ၏" ဟု သိ၏။',
+        '၃) "ကိုယ်ခန္ဓာ (လေ၏ ကိုယ်) အားလုံးကို ခံစား၍ ဝင်ရမည်" ဟု လေ့ကျင့်၏။',
+        '၄) "ကိုယ်ခန္ဓာသို့ ငြိမ်းအေးစေ၍ ဝင်ရမည်" ဟု လေ့ကျင့်၏။',
+        '၅-၈) ဝေဒနာ (ပီတိ၊ ချမ်းသာ၊ စိတ်၏ ပြုပြင်မှု) ကို ခံစား၊ ငြိမ်းအေးစေ။',
+        '၉-၁၂) စိတ်ကို ခံစား၊ ချမ်းမြေ့စေ၊ တည်ကြည်စေ၊ လွှတ်စေ။',
+        '၁၃-၁၆) အနိစ္စ၊ ရာဂကင်း၊ နိရောဓ၊ စွန့်ခြင်း — ဤ ၄ ကို ရှုမြင်၍ ဝင်ထွက်လေ။',
+        '"ရဟန်းတို့ — ဤ ၁၆ ချက်သည် သတိပဋ္ဌာန် ၄ ပါးလုံးကို ဖြည့်ဆည်း၏။ (၁-၄ = ကာယ၊ ၅-၈ = ဝေဒနာ၊ ၉-၁၂ = စိတ်၊ ၁၃-၁၆ = ဓမ္မ)"',
+        '"ဤအာနာပါနကို ရဟန်းက ကျင့်ကြံလျှင် — ငြိမ်းအေး၍ မွန်မြတ်၏။ ကိလေသာ မြင့်တက်လာသည်ကို ချက်ချင်း ဖျောက်ဖျက်၏။"',
+      ],
+      pali_body: [
+        'Ānāpānassati, bhikkhave, bhāvitā bahulīkatā mahapphalā hoti mahānisaṃsā. Ānāpānassati bhāvitā bahulīkatā cattāro satipaṭṭhāne paripūreti. Cattāro satipaṭṭhānā bhāvitā satta bojjhaṅge paripūrenti. Satta bojjhaṅgā bhāvitā vijjāvimuttiṃ paripūrenti.',
+        'Dīghaṃ vā assasanto ‘dīghaṃ assasāmī’ti pajānāti, dīghaṃ vā passasanto ‘dīghaṃ passasāmī’ti pajānāti.',
+        'Rassaṃ vā assasanto ‘rassaṃ assasāmī’ti pajānāti...',
+        '‘Sabbakāyapaṭisaṃvedī assasissāmī’ti sikkhati; ‘passambhayaṃ kāyasaṅkhāraṃ assasissāmī’ti sikkhati.',
+      ],
+
+    },
+
+    'mn-rahulovada': {
+      my: 'အမ္ဗလဋ္ဌိကရာဟုလောဝါဒသုတ်',
+      pali: 'Ambalaṭṭhika Rāhulovāda Sutta',
+      source: 'မဇ္ဈိမနိကာယ် (Majjhima Nikāya 61) · မဇ္ဈိမပဏ္ဏာသ',
+      context: 'သားတော် ရာဟုလာ ခုနစ်နှစ်သားရွယ်၌ မိမိသားအား ဆုံးမတော်မူသော သုတ်။ လိမ်ညာခြင်း၏ အန္တရာယ်ကို ရေဆေးအိုးဖြင့် ဥပမာပြ၍ ဆုံးမ၏။ အလုပ်တိုင်း မလုပ်ခင်၊ လုပ်နေစဉ်၊ လုပ်ပြီးနောက် — ဆင်ခြင်ရန် သွန်သင်သည်။',
+      my_body: [
+        'တစ်ခါက မြတ်စွာဘုရားသည် ရာဇဂြိုဟ်ပြည်၊ အမ္ဗလဋ္ဌိကရာဟုလ ကျောင်း၌ သားတော် ရာဟုလာအား တွေ့တော်မူ၏။',
+        'မြတ်စွာဘုရားက ရေဆေးအိုးထဲသို့ ရေအနည်းငယ် ထည့်စေ၍ — "ဤသို့ ရာဟုလ — မထင်မိမိ လိမ်ညာမည့်သူတွင် ရဟန်း၏ တရားသည် ဤရေအနည်းငယ်မျှသာ ရှိ၏။"',
+        'ရေအိုးကို လှန်ချ၍ ဗလာဖြစ်စေ — "ဤသို့ ရာဟုလ — မထင်မိမိ လိမ်ညာသည်ဆိုသည်ကို ရှက်စိတ်မရှိသူသည် ရဟန်း၏ တရားများကို လုံးဝ ဗလာ ဖြစ်စေ၏။"',
+        '"ဆင်ကြီးက စစ်ပွဲ၌ ကိုယ်၏ အသက်ကို မကာကွယ်ဘဲ တိုက်ခိုက်သကဲ့သို့ — မိမိလုပ်သည်ကို ရှက်စိတ်မရှိသူသည် အကုသိုလ်မှန်သမျှကို လုပ်နိုင်၏။ ထို့ကြောင့် ‘စမ်းသာ လိမ်ညာမည်’ ဟု မကျင့်နှင့်။"',
+        '"ရာဟုလ — ကြေးမုံ ဘယ်အသုံးဝင်သနည်း? ရှုစား၍ ကြည့်ရန်။ ဤသို့ ရာဟုလ — အလုပ်ကို မလုပ်ခင် ‘ဤအလုပ်သည် ကိုယ်ကို စော်ကားနိုင်၏? သူ့ကို စော်ကားနိုင်၏? နှစ်ဦးလုံးကို စော်ကားနိုင်၏?’ ဟု ရှုစားဆင်ခြင်။"',
+        '"ဆင်ခြင်ပြီး — အကုသိုလ်ဖြစ်နိုင်ဟု တွေ့လျှင် မလုပ်။ ကုသိုလ်သာ ဖြစ်နိုင်ဟု တွေ့လျှင် လုပ်။"',
+        '"အလုပ်လုပ်နေစဉ်၊ လုပ်ပြီးနောက်တွင်လည်း — တူညီစွာ ဆင်ခြင်ရ၏။ အကုသိုလ်လုပ်မိလျှင် ဆရာ၊ သင်္ဂကို ဝန်ခံ၍ နောင်တွင် မလုပ်ရန် သတိထား။ ကုသိုလ်ဖြစ်လျှင် ဝမ်းသာ၍ ဆက်လက် ကျင့်ကြံ။"',
+        '"ဤသို့ ဆင်ခြင်ကာ ကာယ (ကိုယ်)၊ ဝစီ (နှုတ်)၊ မနော (စိတ်) ကို သန့်စင်ရ။ ဤသည်ကား သင်ကြားရမည့် အခြေခံ။"',
+      ],
+      pali_body: [
+        'Passasi no tvaṃ, rāhula, imasmiṃ udakadhāne parittaṃ udakaṃ ṭhitanti? Evaṃ, bhante. Evameva kho, rāhula, parittakaṃ tesaṃ sāmaññaṃ, yesaṃ natthi sampajānamusāvāde lajjāti.',
+        'Ādāsaṃ, rāhula, kimatthiyanti? Paccavekkhaṇattho, bhanteti. Evameva kho, rāhula, paccavekkhitvā paccavekkhitvā kāyena kammaṃ kattabbaṃ, paccavekkhitvā paccavekkhitvā vācāya kammaṃ kattabbaṃ, paccavekkhitvā paccavekkhitvā manasā kammaṃ kattabbaṃ.',
+      ],
+
+    },
+
+    'an-vyagghapajja': {
+      my: 'ဗျာဂ္ဃပဇ္ဇသုတ် (ဒီဃဇာနုသုတ်)',
+      pali: 'Vyagghapajja / Dīghajānu Sutta',
+      source: 'အင်္ဂုတ္တရနိကာယ် (Aṅguttara Nikāya 8.54) · အဋ္ဌကနိပါတ်',
+      context: 'ဒီဃဇာနု ဟူသော ကောလိယမင်းသားက "ဤဘဝ၌ ချမ်းသာ၊ နောင်ဘဝ၌လည်း ချမ်းသာ ရအောင် ကျင့်နည်း ပြရန်" လျှောက်၍ ဟော၏။ လူ့ဆွေ့ဇာတ် စီးပွားရေး/ဘဝနေထိုင်ရေး ကျမ်း။',
+      my_body: [
+        '"ဒီဃဇာနု — ဤဘဝ၌ ချမ်းသာစေမည့် အကြောင်း ၄ ပါး ရှိ၏ —"',
+        '၁) **ဥဋ္ဌာနသမ္ပဒါ (လုပ်ငန်း၌ တက်ကြွခြင်း)** — ကုသိုလ်ရှိသော လုပ်ငန်း (တောစိုက်ခြင်း၊ ကုန်ကူးခြင်း၊ စာရေးဆရာ၊ တွက်ချက်ခြင်း — အနစ်နာမဲ့သော လုပ်ငန်း) ကို ကျွမ်းကျင်စွာ တက်ကြွစွာ လုပ်ခြင်း။',
+        '၂) **အာရက္ခသမ္ပဒါ (ရရှိသောပစ္စည်းကို ကာကွယ်ခြင်း)** — ကြိုးစား၍ ရရှိသော ဥစ္စာကို ရာဇတိုက်၊ ခိုးသူ၊ မီး၊ ရေ၊ မိုက်မဲသော အမွေဆက်ခံသူ တို့မှ ကာကွယ်ခြင်း။',
+        '၃) **ကလျာဏမိတ္တတ (ကောင်းသော မိတ်ဆွေ ရှိခြင်း)** — သီလ၊ ခါဂ (စွန့်လှူ)၊ သဒ္ဓါ (ယုံကြည်ခြင်း)၊ ပညာ — ဤ ၄ ဂုဏ်ရှိသူတို့နှင့် တွဲ၍ နေခြင်း။',
+        '၄) **သမဇီဝိတ (ဝင်ငွေ-ထွက်ငွေ မျှတစွာ ရှင်သန်ခြင်း)** — ကုန်ကျစရိတ်နှင့် ဝင်ငွေကို ကိုက်ညီစွာ ကြည့်၍ ချိန်ခွင်လျှာမျှတစွာ ရှင်သန်ခြင်း။',
+        '"ဒီဃဇာနု — ရနိုင်သော ဥစ္စာကို လူ ၄ ရပ်၍ ဆုံးရှုံးစေ၏ — မိန်းမ၊ အရက်၊ လောင်းကစား၊ မိုက်မဲသော မိတ်ဆွေ။ ဤ ၄ ခုကို ရှောင်ရ။"',
+        '"နောင်ဘဝ၌ ချမ်းသာစေမည့် အကြောင်း ၄ ပါး —',
+        '၁) **သဒ္ဓါသမ္ပဒါ** — ဗုဒ္ဓ၊ ဓမ္မ၊ သံဃ၏ ဂုဏ်ကို ယုံကြည်ခြင်း။',
+        '၂) **သီလသမ္ပဒါ** — မကုန်ခန်း၊ မခိုးမလုပ်၊ မဖောက်ပြန်၊ မလိမ်၊ မသောက်စား။',
+        '၃) **ခါဂသမ္ပဒါ** — မနှမြော၍ လွှတ်လွှတ်စွာ ဒါန ပြုခြင်း။',
+        '၄) **ပညာသမ္ပဒါ** — ဖြစ်ခြင်း-ချုပ်ခြင်း သဘောကို မြင်တတ်သော ပညာ။',
+        '"ဤ ၄ ပါးဖြင့် နောင်ဘဝ၌ ချမ်းသာစေမည်။"',
+      ],
+      pali_body: [
+        'Cattārome, byagghapajja, dhammā kulaputtassa diṭṭhadhammahitāya saṃvattanti diṭṭhadhammasukhāya. Katame cattāro? Uṭṭhānasampadā, ārakkhasampadā, kalyāṇamittatā, samajīvitā.',
+        'Cattārome, byagghapajja, dhammā kulaputtassa samparāyahitāya saṃvattanti samparāyasukhāya. Katame cattāro? Saddhāsampadā, sīlasampadā, cāgasampadā, paññāsampadā.',
+      ],
+
+    },
+
+    'sn-parabhava': {
+      my: 'ပရာဘဝသုတ် (ဆုတ်ယုတ်ခြင်း သုတ်)',
+      pali: 'Parābhava Sutta',
+      source: 'သုတ်နိပါတ် (Sutta Nipāta 1.6) · ခုဒ္ဒကနိကာယ်',
+      context: 'မင်္ဂလသုတ်၏ ဆန့်ကျင်ဘက်။ နတ်တစ်ဦးက "ဆုတ်ယုတ်စေတတ်သော အကြောင်းများ ဘယ်တွေလဲ" ဟု မေးရာ ဟော။ လူ့ဘဝ ကျဆင်းစေတတ်သော အကျင့်များကို ဖော်ပြသည်။',
+      my_body: [
+        'နတ်: "ဆုတ်ယုတ်နေသော သူ့အကြောင်းကို မေးပါရစေ။ ဘာကြောင့် ဆုတ်ယုတ်ရသနည်း?"',
+        'မြတ်စွာဘုရား: "တိုးတက်သူကို သိရ လွယ်၏။ ဆုတ်ယုတ်သူကိုလည်း သိရ လွယ်၏။ တရားကို ချစ်သူ တိုးတက်၏။ တရားကို မုန်းသူ ဆုတ်ယုတ်၏။"',
+        '"မကောင်းသူတို့ကို ချစ်ကြည်၍ ကောင်းသူတို့ကို မချစ်ခြင်း၊ မကောင်းသူတို့၏ တရားကို နှစ်သက်ခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"အိပ်ရာဝါသနာ ကြီးခြင်း၊ အပေါင်းအသင်း ဝါသနာ ကြီးခြင်း၊ မလုံ့လမရှိခြင်း၊ ပျင်းရိခြင်း၊ ဒေါသကြီးခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"ချမ်းသာစွာ နေနိုင်ပါလျက် အိုမင်းသော မိဘကို မလုပ်ကျွေးခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"ရဟန်း၊ ပုဏ္ဏား၊ တောင်းရမ်းသူတို့ကို မုသားဖြင့် လှည့်စားခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"ဥစ္စာ များစွာ ရှိပါလျက် တစ်ဦးတည်း စားခြင်း (မဝေမျှခြင်း) — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"အမျိုးဇာတ်၊ ဥစ္စာ၊ အမျိုးအနွယ်ကို မာနတက်၍ မိမိဆွေမျိုးကို မထီမဲ့မြင်ပြုခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"မိန်းမ၊ အရက်၊ လောင်းကစား ဝါသနာ ကြီး၍ ရသမျှ ဥစ္စာကို ဖျက်ဆီးခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"မိမိဇနီးဖြင့် မရောင့်ရဲ၍ ပြည့်တန်ဆာ၊ သူ့ဇနီးထံ သွားလာခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"အသက်ကြီးပြီးမှ နုနယ်သော မိန်းမငယ်ကို ယူ၍ မနာလိုစိတ်ဖြင့် အိပ်မပျော်ခြင်း — ဤသည် ဆုတ်ယုတ်ခြင်း၏ အကြောင်းတည်း။"',
+        '"ဤအကြောင်းများကို ပညာရှိသည် ရှုစား၍ ရှောင်ကြဉ်ရ၏။ ထိုသူသည် ချမ်းသာသော လောကသို့ ရောက်၏။"',
+      ],
+      pali_body: [
+        'Suvijāno bhavaṃ hoti, suvijāno parābhavo;\nDhammakāmo bhavaṃ hoti, dhammadessī parābhavo.',
+        'Asantassa piyā honti, sante na kurute piyaṃ;\nAsataṃ dhammaṃ roceti, taṃ parābhavato mukhaṃ.',
+        'Niddāsīlī sabhāsīlī, anuṭṭhātā ca yo naro;\nAlaso kodhapaññāṇo, taṃ parābhavato mukhaṃ.',
+        'Yo mātaraṃ vā pitaraṃ vā, jiṇṇakaṃ gatayobbanaṃ;\nPahusanto na bharati, taṃ parābhavato mukhaṃ.',
+      ],
+
+    },
+
+    'an-girimananda': {
+      my: 'ဂိရိမာနန္ဒသုတ် (ဆာဏ ၁၀ ပါး)',
+      pali: 'Girimānanda Sutta',
+      source: 'အင်္ဂုတ္တရနိကာယ် (Aṅguttara Nikāya 10.60) · ဒသကနိပါတ်',
+      context: 'ဂိရိမာနန္ဒ ရဟန်း ပြင်းစွာ နာမကျန်းဖြစ်ရာ အာနန္ဒာအား ဆာဏ ၁၀ ပါး ရွတ်ပြရန် စေခိုင်းသည်။ ရဟန်း ကြားနာပြီး ရောဂါ ပျောက်၏။ နာမကျန်းသူများ ရွတ်ဖတ်ရိုးရှိသော သုတ်။',
+      my_body: [
+        'အာနန္ဒာ — ဂိရိမာနန္ဒ ရဟန်းထံ သွား၍ ဤဆာဏ ၁၀ ပါးကို ရွတ်ပြပါ။ ကြားနာလျှင် သူ့ရောဂါ ငြိမ်းကောင်း ငြိမ်းနိုင်၏။',
+        '၁) **အနိစ္စဆာဏ** — ခန္ဓာ ၅ ပါး (ရုပ်၊ ဝေဒနာ၊ သညာ၊ သင်္ခါရ၊ ဝိညာဏ်) သည် အမြဲမတည်ဟု ရှုခြင်း။',
+        '၂) **အနတ္တဆာဏ** — ဆဋ္ဌ အာယတန (မျက်စိ၊ နား၊ နှာ၊ လျှာ၊ ကိုယ်၊ စိတ်နှင့် အာရုံများ) သည် ငါ မဟုတ်ဟု ရှုခြင်း။',
+        '၃) **အသုဘဆာဏ** — ဤကိုယ်ခန္ဓာသည် အစိတ်အပိုင်း ၃၂ မျိုးဖြင့် ဖွဲ့စည်း၍ မသန့်ရှင်းဟု ရှုခြင်း။',
+        '၄) **အာဒီနဝဆာဏ** — ဤကိုယ်သည် ရောဂါ များစွာ၏ အိမ်ဖြစ်၍ အန္တရာယ်များဟု ရှုခြင်း။',
+        '၅) **ပဟာနဆာဏ** — ဖြစ်ပေါ်လာသော အကုသိုလ်အကြံများကို လက်မခံ၊ စွန့်ပယ်ခြင်း။',
+        '၆) **ဝိရာဂဆာဏ** — "ဤသည် ငြိမ်းအေး၏၊ မွန်မြတ်၏ — အလုံးစုံ စွန့်ခြင်း၊ တဏှာကုန်ခြင်း၊ ရာဂကင်းခြင်း၊ နိဗ္ဗာန်" ဟု ရှုခြင်း။',
+        '၇) **နိရောဓဆာဏ** — အထက်ကဲ့သို့ တဏှာ၏ ချုပ်ငြိမ်းရာ နိဗ္ဗာန်ကို ရှုခြင်း။',
+        '၈) **သဗ္ဗလောကေ အနဘိရတဆာဏ** — လောကတစ်ခုလုံး၌ တွယ်တာမှု၊ တပ်မက်မှုကို မထားခြင်း။',
+        '၉) **သဗ္ဗသင်္ခါရေသု အနိစ္ဆာဆာဏ** — သင်္ခါရ အားလုံး၌ ငြီးငွေ့၍ ဆန္ဒမထားခြင်း။',
+        '၁၀) **အာနာပါနသတိ** — ဝင်ထွက်လေ၌ သတိထား၍ ရှုမှတ်ခြင်း။',
+        'အာနန္ဒာသည် ဤ ၁၀ ပါးကို ဂိရိမာနန္ဒထံ ရွတ်ပြရာ — ကြားနာပြီးချင်း ဂိရိမာနန္ဒ၏ ပြင်းထန်သော ရောဂါသည် ချက်ချင်း ငြိမ်းအေးသွား၏။',
+      ],
+      pali_body: [
+        'Sace kho tvaṃ, ānanda, girimānandassa bhikkhuno dasa saññā bhāseyyāsi, ṭhānaṃ kho panetaṃ vijjati yaṃ girimānandassa bhikkhuno dasa saññā sutvā so ābādho ṭhānaso paṭippassambheyya.',
+        'Katamā dasa? Aniccasaññā, anattasaññā, asubhasaññā, ādīnavasaññā, pahānasaññā, virāgasaññā, nirodhasaññā, sabbaloke anabhiratasaññā, sabbasaṅkhāresu aniccasaññā (aniṭṭhasaññā), ānāpānassati.',
+      ],
+
+    },
+
+    'sn-dhajagga': {
+      my: 'ဓဇဂ္ဂသုတ် (အလံထိပ် သုတ်)',
+      pali: 'Dhajagga Sutta',
+      source: 'သံယုတ္တနိကာယ် (Saṃyutta Nikāya 11.3) · သဂါထာဝဂ်',
+      context: 'ကြောက်ရွံ့ခြင်း၊ ထိတ်လန့်ခြင်း ဖြစ်ပေါ်လာသောအခါ ဗုဒ္ဓ၊ ဓမ္မ၊ သံဃ၏ ဂုဏ်ကို အောက်မေ့လျှင် ကြောက်ရွံ့မှု ငြိမ်းစေကြောင်း ဟော။ ကာကွယ်ရာ ပရိတ်တစ်ခု။',
+      my_body: [
+        'တစ်ခါက နတ်နှင့် အသုရာ စစ်ဖြစ်ရာ သိကြားမင်းက နတ်တို့အား "စစ်ပွဲ၌ ကြောက်ရွံ့ခြင်း ဖြစ်လျှင် ငါ့ရထား၏ အလံထိပ်ကို ကြည့်ကြ။ ကြည့်လျှင် ကြောက်ရွံ့မှု ပျောက်လိမ့်မည်" ဟု ဆို၏။',
+        'မြတ်စွာဘုရားက "ရဟန်းတို့ — သိကြား၏ အလံကို ကြည့်၍ ကြောက်ရွံ့မှု ပျောက်ချင် ပျောက်၊ မပျောက်ချင်လည်း မပျောက်။ အကြောင်းကား သိကြားသည် ရာဂ၊ ဒေါသ၊ မောဟ မကုန်သေး၍ ကြောက်တတ်၏။"',
+        '"သို့ရာတွင် ရဟန်းတို့ — တောရ၊ သစ်ပင်ရင်း၊ ဟင်းလင်းအိမ်၌ နေစဉ် ကြောက်ရွံ့ခြင်း ဖြစ်လျှင် — **ဗုဒ္ဓ၏ ဂုဏ်ကို** အောက်မေ့ကြ —"',
+        '"‘ဣတိပိ သော ဘဂဝါ အရဟံ သမ္မာသမ္ဗုဒ္ဓော — ထိုမြတ်စွာဘုရားသည် ပူဇော်အထိုက်ဆုံး ဖြစ်တော်မူ၏။ ကိုယ်တိုင် မှန်ကန်စွာ သိတော်မူ၏။ ဝိဇ္ဇာ-စရဏ ပြည့်စုံတော်မူ၏။ ကောင်းသောစကား ဆိုတော်မူ၏။ လောကကို သိတော်မူ၏။ ဆုံးမထိုက်သူတို့ကို ဆုံးမတော်မူ၏။ နတ်လူတို့၏ ဆရာ ဖြစ်တော်မူ၏။ ဘုရားရှင် ဖြစ်တော်မူ၏။’ ဟု အောက်မေ့လျှင် ကြောက်ရွံ့မှု ပျောက်၏။"',
+        '"ဗုဒ္ဓကို မအောက်မေ့နိုင်လျှင် **ဓမ္မ၏ ဂုဏ်ကို** အောက်မေ့ကြ — ‘တရားတော်သည် ကောင်းစွာ ဟောကြားထားသည်။ ကိုယ်တိုင် မြင်ရသည်။ အချိန်မရွေး အသီးအပွင့် ရသည်။ လာ၍ ကြည့်ထိုက်သည်။ ဆောင်ကြဉ်းထိုက်သည်။ ပညာရှိတို့ ကိုယ်တိုင် သိမြင်ထိုက်သည်။’"',
+        '"ဓမ္မကို မအောက်မေ့နိုင်လျှင် **သံဃ၏ ဂုဏ်ကို** အောက်မေ့ကြ — ‘မြတ်စွာဘုရား၏ တပည့်သံဃာသည် ကောင်းစွာ ကျင့်၏။ ဖြောင့်မတ်စွာ ကျင့်၏။ မှန်ကန်စွာ ကျင့်၏။ လျောက်ပတ်စွာ ကျင့်၏။ ... လောက၏ အနှိုင်းမဲ့ ကုသိုလ်မြေ ဖြစ်၏။’"',
+        '"အကြောင်းကား တထာဂတ (ဘုရား)၊ ဓမ္မ၊ သံဃသည် ရာဂ၊ ဒေါသ၊ မောဟ ကင်းစင်၍ ကြောက်ရွံ့ခြင်း မရှိသောကြောင့်တည်း။"',
+      ],
+      pali_body: [
+        'Itipi so bhagavā arahaṃ sammāsambuddho vijjācaraṇasampanno sugato lokavidū anuttaro purisadammasārathi satthā devamanussānaṃ buddho bhagavāti.',
+        'Svākkhāto bhagavatā dhammo sandiṭṭhiko akāliko ehipassiko opaneyyiko paccattaṃ veditabbo viññūhīti.',
+        'Suppaṭipanno bhagavato sāvakasaṅgho, ujuppaṭipanno bhagavato sāvakasaṅgho, ñāyappaṭipanno bhagavato sāvakasaṅgho, sāmīcippaṭipanno bhagavato sāvakasaṅgho... anuttaraṃ puññakkhettaṃ lokassāti.',
+      ],
+
+    },
+
+    'kp-tirokudda': {
+      my: 'တိရောကုဍ္ဍသုတ် (ပြိတ္တာ ဝေမျှခြင်း)',
+      pali: 'Tirokuḍḍa Sutta',
+      source: 'ခုဒ္ဒကပါဌ (Khuddakapāṭha 7) · ပေတဝတ္ထုတွင်လည်း',
+      context: 'သေဆုံးသွားသော ဆွေမျိုးများ (ပြိတ္တာ) အား အလှူ ပြု၍ အမျှဝေခြင်း၏ အကျိုးကို ဟော။ ဗိမ္ဗိသာရမင်း၏ ဆွေမျိုးပြိတ္တာများ အကြောင်းနှင့် ဆက်စပ်။ အမျှဝေ ရိုးရာ၏ အခြေခံ။',
+      my_body: [
+        'သေဆုံးသွားသော ဆွေမျိုးတို့သည် အိမ်၏ အပြင်၊ နံရံအနား၊ လမ်းဆုံ၊ တံခါးဝတို့၌ လာရောက် ရပ်နေကြ၏။',
+        'များစွာသော ထမင်း၊ ဟင်း၊ အဖျော်ယမကာ ချထားသော်လည်း သူတို့၏ ကံကြောင့် တစ်ဦးမျှ သတိမရ (မမြင်ကြ)။',
+        'သနားတတ်သူတို့သည် မိမိဆွေမျိုးများအတွက် သန့်ရှင်း၍ မြတ်သော အစားအစာ၊ အဖျော်ကို အချိန်တန် လှူဒါန်း၍ —',
+        '"ဤအလှူသည် ငါ့ဆွေမျိုးများထံ ရောက်ပါစေ။ ငါ့ဆွေမျိုးများ ချမ်းသာစွာ ရှိကြပါစေ" ဟု အမျှပေးဝေရ၏။',
+        'ထိုနေရာသို့ လာရောက်ရှိသော ပြိတ္တာ ဆွေမျိုးများသည် များစွာသော အစားအစာ၊ အဖျော်အတွက် —',
+        '"ဤသည် ငါတို့ဆွေမျိုးကြောင့် ရရှိ၏။ သူတို့ ရှည်စွာ အသက်ရှင်ပါစေ" ဟု ကျေးဇူးတင်ကြ၏။ (ထိုအမျှကို လက်ခံရရှိ၍ ချမ်းသာကြ၏)',
+        'ပြိတ္တာဘုံ၌ လယ်ယာ မရှိ။ နွားထိန်း မရှိ။ ကုန်ကူးခြင်း၊ ရွှေဖြင့် ဝယ်ယူခြင်း မရှိ။ ဤလောကမှ ပေးဝေသော အလှူဖြင့်သာ ပြိတ္တာတို့ အသက်ရှင်ကြ၏။',
+        'မြင့်ရာအရပ်၌ ရွာသော မိုးရေသည် နိမ့်ရာသို့ စီးဆင်းသကဲ့သို့ — ဤလောကမှ ပေးဝေသော အလှူသည် ပြိတ္တာတို့ထံ ရောက်၏။',
+        'ထို့ကြောင့် မိမိဆွေမျိုးများကို အောက်မေ့၍ သန့်ရှင်းမြတ်သော အလှူကို အချိန်တန် လှူဒါန်းကြ။ ဤသည်ကား သေဆုံးသူများအား ပြုနိုင်သော အကျိုးရှိဆုံး ကုသိုလ်တည်း။',
+      ],
+      pali_body: [
+        'Tirokuḍḍesu tiṭṭhanti, sandhisiṅghāṭakesu ca;\nDvārabāhāsu tiṭṭhanti, āgantvāna sakaṃ gharaṃ.',
+        'Pahūte annapānamhi, khajjabhojje upaṭṭhite;\nNa tesaṃ koci sarati, sattānaṃ kammapaccayā.',
+        'Evaṃ dadanti ñātīnaṃ, ye honti anukampakā;\nSuciṃ paṇītaṃ kālena, kappiyaṃ pānabhojanaṃ.',
+        'Yathā vārivahā pūrā, paripūrenti sāgaraṃ;\nEvameva ito dinnaṃ, petānaṃ upakappati.',
+      ],
+
+    },
+
+    'kp-mettabhavana-ovada': {
+      my: 'ဩဝါဒပါတိမောက္ခ (တရားချုပ်)',
+      pali: 'Ovāda Pātimokkha',
+      source: 'ဓမ္မပဒ ၁၈၃-၁၈၅ · ဒီဃနိကာယ် မဟာပဒါန',
+      context: 'မာဃပူဇာနေ့ (တပို့တွဲလပြည့်) ၌ ရဟန္တာ ၁၂၅၀ ဆီ အလိုအလျောက် စုဝေးရာ မြတ်စွာဘုရားရှင် ဟောကြားတော်မူသော ဗုဒ္ဓ အားလုံး၏ တရားတော် အနှစ်ချုပ်။ သာသနာ၏ အခြေခံ သုံးချက်။',
+      my_body: [
+        'အားလုံးသော ဗုဒ္ဓများ၏ အဆုံးအမ (ဩဝါဒ) အနှစ်ချုပ် သုံးချက် —',
+        '၁) **သဗ္ဗပါပဿ အကရဏံ** — အကုသိုလ်အားလုံးကို မပြုခြင်း။',
+        '၂) **ကုသလဿ ဥပသမ္ပဒါ** — ကုသိုလ်ကို ပြည့်စုံစွာ ပြုခြင်း။',
+        '၃) **သစိတ္တ ပရိယောဒပနံ** — မိမိစိတ်ကို ဖြူစင် သန့်ရှင်းစေခြင်း။',
+        '"ဤသည်ပင် ဗုဒ္ဓ အားလုံး၏ အဆုံးအမတည်း။" (ဓမ္မပဒ ၁၈၃)',
+        '**သည်းခံခြင်းသည် အမြင့်ဆုံး အကျင့်။** သည်းခံခြင်း (ခန္တီ) သည် အမြင့်ဆုံး တပ။ "နိဗ္ဗာန်သည် အမြင့်ဆုံး" ဟု ဗုဒ္ဓများ ဆိုကြ၏။ သူတစ်ပါးကို ညှင်းဆဲသူသည် ရဟန်း မဟုတ်။ သူတစ်ပါးကို နှိပ်စက်သူသည် သမဏ မဟုတ်။ (ဓမ္မပဒ ၁၈၄)',
+        '**မကဲ့ရဲ့ခြင်း၊ မညှင်းဆဲခြင်း၊ ပါတိမောက္ခ (ဝိနယ) ၌ စောင့်စည်းခြင်း၊ အစားအစာ၌ အတိုင်းအရှည် သိခြင်း၊ ဆိတ်ငြိမ်ရာ၌ နေခြင်း၊ မြင့်မြတ်သော စိတ်၌ အားထုတ်ခြင်း** — ဤသည်ကား ဗုဒ္ဓ အားလုံး၏ အဆုံးအမတည်း။ (ဓမ္မပဒ ၁၈၅)',
+      ],
+      pali_body: [
+        'Sabbapāpassa akaraṇaṃ, kusalassa upasampadā;\nSacittapariyodapanaṃ, etaṃ buddhāna sāsanaṃ. (Dhp 183)',
+        'Khantī paramaṃ tapo titikkhā, nibbānaṃ paramaṃ vadanti buddhā;\nNa hi pabbajito parūpaghātī, na samaṇo hoti paraṃ viheṭhayanto. (Dhp 184)',
+        'Anūpavādo anūpaghāto, pātimokkhe ca saṃvaro;\nMattaññutā ca bhattasmiṃ, pantañca sayanāsanaṃ;\nAdhicitte ca āyogo, etaṃ buddhāna sāsanaṃ. (Dhp 185)',
+      ],
+
+    },
+
+    'mn-satipatthana': {
+      my: 'သတိပဋ္ဌာနသုတ်',
+      pali: 'Satipaṭṭhāna Sutta',
+      source: 'မဇ္ဈိမနိကာယ် (Majjhima Nikāya 10) · မူလပဏ္ဏာသ',
+      context: 'သတိပဋ္ဌာန ၄ ပါး — ကာယ (ကိုယ်)၊ ဝေဒနာ (ခံစားမှု)၊ စိတ်၊ ဓမ္မ — တို့ကို လေ့လာအာရုံစိုက်၍ ဝိပဿနာ ကျင့်နည်းကို ဟောကြားတော်မူသော အလွန်ခေါင်းစဉ်ကြီးသော သုတ်တော်။ ဗုဒ္ဓစာသင်ခန်း၏ အခြေခံအရေးကြီးဆုံး သုတ်တစ်ခု။',
+      my_body: [
+        '"ရဟန်းတို့ — ဤသည်ကား သတ္တဝါတို့၏ သန့်စင်ခြင်း၊ ဆင်းရဲ ဒုက္ခကို လွန်မြောက်ခြင်း၊ ငိုကြွေးပူဆွေးခြင်း ငြိမ်းအေးခြင်း၊ တရားနှင့် နိဗ္ဗာန်ကို မျက်မှောက်ပြုခြင်း — အားလုံးအတွက် တစ်ခုတည်းသော လမ်း။ ဤသည်ကား သတိပဋ္ဌာန် ၄ ပါးတည်း။"',
+        '"ဘယ်တွေလဲ ဆိုသော် — ရဟန်းသည် ကာယ၌ ကာယကို ရှုမြင်၍ နေ၏။ ကြိုးစား၍ သတိထား၍ လောကတွင် လိုချင်တပ်မက်ခြင်း၊ ငြိုငြင်ခြင်း ကင်း၍ နေ၏။"',
+        '"ဝေဒနာ၌ ဝေဒနာကို ရှုမြင်၍ နေ၏။ စိတ်၌ စိတ်ကို ရှုမြင်၍ နေ၏။ ဓမ္မ၌ ဓမ္မကို ရှုမြင်၍ နေ၏။"',
+        '**ကာယာနုပဿနာ (ကိုယ်ကို ရှုခြင်း)** — အာနာပါနသတိ (ဝင်ထွက်လေ)၊ ဣရိယာပုထ်ပဗ္ဗ (နေအခြေအနေ)၊ သမ္ပဇညပဗ္ဗ (ကောင်းစွာ သိခြင်း)၊ ပဋိကူလ (ကိုယ်၏ မသန့်ရှင်းသော အစိတ်အပိုင်း ၃၂ မျိုးကို ရှုခြင်း)၊ ဓာတု (ဓာတ်ကြီး ၄ ပါး)၊ နဝ သိုးအိုးရုပ် (သုသန်၌ လူသေရုပ်ကို ရှုခြင်း)။',
+        '**ဝေဒနာနုပဿနာ (ခံစားမှုကို ရှုခြင်း)** — ချမ်းသာ၊ ဆင်းရဲ၊ ချမ်းသာ-ဆင်းရဲ မဟုတ်ခြင်း — ဤ ၃ မျိုးကို "ချမ်းသာသည်" "ဆင်းရဲသည်" "ဘယ်ဟာမှ မဟုတ်" ဟု ဟုတ်တိုင်း သိရ၏။',
+        '**စိတ္တာနုပဿနာ (စိတ်ကို ရှုခြင်း)** — ရာဂ ရှိ/မရှိ၊ ဒေါသ ရှိ/မရှိ၊ မောဟ ရှိ/မရှိ၊ တည်ကြည်/မတည်ကြည်၊ ကျယ်ပြန့်/မကျယ်ပြန့်၊ လွတ်လပ်/မလွတ်လပ် — အလုံးစုံကို ဟုတ်တိုင်း ရှုမြင်ရ၏။',
+        '**ဓမ္မာနုပဿနာ (တရားကို ရှုခြင်း)** — နီဝရဏ ၅ ပါး၊ ခန္ဓာ ၅ ပါး၊ အာယတန ၆ ပါး၊ ဗောဇ္ဈင် ၇ ပါး၊ အရိယာသစ္စာ ၄ ပါး — တို့ကို "ရှိ" "မရှိ" "ဖြစ်ခြင်း" "ချုပ်ခြင်း" — ဟုတ်တိုင်း သိရှုရ၏။',
+        '"ရဟန်းတို့ — ဤသတိပဋ္ဌာန်ကို ကျင့်ကြံသူသည် — ခုနစ်နှစ်တွင် ရသည်၊ ခုနစ်လတွင် ရသည်၊ ခုနစ်ရက်တွင် ရသည်၊ ဤဘဝ၌ပင် အနှစ်ဆုံး ဉာဏ်ကို ရနိုင်၏။ (အနာဂါမ် သို့မဟုတ် အရဟန်္တ)"',
+        '"ဤသည်ကား ငါ ဟော၏။ တစ်ခုတည်းသော လမ်း — သတ္တဝါတို့၏ သန့်စင်ခြင်း၊ တရားနှင့် နိဗ္ဗာန်ကို မျက်မှောက်ပြုခြင်း အတွက်။"',
+      ],
+      pali_body: [
+        '"Ekāyano ayaṃ, bhikkhave, maggo sattānaṃ visuddhiyā, sokaparidevānaṃ samatikkamāya, dukkhadomanassānaṃ atthaṅgamāya, ñāyassa adhigamāya, nibbānassa sacchikiriyāya — yadidaṃ cattāro satipaṭṭhānā."',
+        '"Katame cattāro? Idha, bhikkhave, bhikkhu kāye kāyānupassī viharati ātāpī sampajāno satimā, vineyya loke abhijjhādomanassaṃ. Vedanāsu vedanānupassī viharati... Citte cittānupassī viharati... Dhammesu dhammānupassī viharati ātāpī sampajāno satimā, vineyya loke abhijjhādomanassaṃ."',
+      ],
+    },
+  };
+
+  // ═══════════════════════════════════════════════════════════════
+  // Data merge — embedded suttas + optionally imported full data (IndexedDB)
+  // ═══════════════════════════════════════════════════════════════
+
+  // SUTTAS = embedded (bundled, always available) merged with imported data.
+  // Reactive so fetched/imported suttas appear in the UI without manual re-render calls.
+  const SUTTAS = reactive({ ...EMBEDDED_SUTTAS });
+  const PITAKAS_R = reactive(PITAKAS);           // reactive view over the same structure data
+  const importedStructure = ref(null);           // optional override of PITAKAS from imported data
+  let importedMeta = null;
+
+  // Map embedded sutta keys → SuttaCentral UIDs so "fetch full" pulls the complete canonical text in-app
+  const SC_UID_MAP = {
+    'kp-mangala': 'kp5', 'sn-metta': 'snp1.8', 'sn-dhammacakka': 'sn56.11',
+    'an-kalama': 'an3.65', 'mn-satipatthana': 'mn10', 'kp-ratana': 'kp6',
+    'dn-sigalovada': 'dn31', 'sn-anatta': 'sn22.59', 'sn-aditta': 'sn35.28',
+    'mn-anapanasati': 'mn118', 'mn-rahulovada': 'mn61', 'an-vyagghapajja': 'an8.54',
+  };
+  Object.entries(SC_UID_MAP).forEach(([k, uid]) => { if (SUTTAS[k]) SUTTAS[k].scUid = uid; });
+
+  // ---- IndexedDB (handles large data — localStorage caps at ~5MB) ----
+  const DB_NAME = 'tipitaka-db';
+  const DB_STORE = 'data';
+  const DB_KEY = 'full-tipitaka';
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function dbPut(value) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(value, DB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function dbGet() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const r = tx.objectStore(DB_STORE).get(DB_KEY);
+      r.onsuccess = () => resolve(r.result || null);
+      r.onerror = () => reject(r.error);
+    });
+  }
+  async function dbClear() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).delete(DB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  // Apply an imported data blob into the live SUTTAS/structure
+  function applyImported(blob) {
+    if (!blob || typeof blob !== 'object') return 0;
+    let added = 0;
+    // Accept { suttas: {...} } OR a flat map of suttas
+    const suttas = blob.suttas || (blob.meta ? {} : blob);
+    if (suttas && typeof suttas === 'object') {
+      Object.entries(suttas).forEach(([k, v]) => {
+        if (v && (v.my_body || v.myanmar || v.my)) {
+          // Normalize to internal shape
+          SUTTAS[k] = {
+            my: v.my || v.title_my || k,
+            pali: v.pali || v.title_pali || '',
+            source: v.source || v.ref || '',
+            context: v.context || '',
+            my_body: Array.isArray(v.my_body) ? v.my_body : (v.myanmar ? String(v.myanmar).split('\n\n') : []),
+            pali_body: Array.isArray(v.pali_body) ? v.pali_body : (v.pali_text ? String(v.pali_text).split('\n\n') : []),
+            external: v.external || null,
+          };
+          added++;
+        }
+      });
+    }
+    if (Array.isArray(blob.structure)) importedStructure.value = blob.structure;
+    importedMeta = blob.meta || { importedAt: Date.now() };
+    return added;
+  }
+
+  // On load, hydrate from IndexedDB if the user imported data before
+  async function hydrateImported() {
+    try {
+      const blob = await dbGet();
+      if (blob) applyImported(blob);   // reactive — UI updates automatically
+    } catch (e) { console.warn('hydrate failed', e); }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // SuttaCentral fetcher — pulls REAL Myanmar (pmt) + Pāḷi text on demand,
+  // accumulates into IndexedDB so it stays offline afterward.
+  // ═══════════════════════════════════════════════════════════════
+
+  const FETCHED_DB_KEY = 'sc-fetched-suttas';
+  let fetchedSuttas = {}; // accumulates across sessions (plain object — structured-clone safe)
+
+  async function dbPutFetched() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(fetchedSuttas, FETCHED_DB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function dbGetFetched() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const r = tx.objectStore(DB_STORE).get(FETCHED_DB_KEY);
+      r.onsuccess = () => resolve(r.result || {});
+      r.onerror = () => reject(r.error);
+    });
+  }
+
+  // Strip HTML → array of clean paragraphs for smart-paragraph rendering
+  function htmlToParagraphs(html) {
+    if (!html) return [];
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const paras = [];
+    // Prefer block elements as paragraph boundaries
+    doc.querySelectorAll('p, h1, h2, h3, h4, blockquote, li').forEach(el => {
+      const t = el.textContent.replace(/\s+/g, ' ').trim();
+      if (t) {
+        // Mark headings so smart renderer bolds them
+        if (/^H[1-4]$/.test(el.tagName)) paras.push('**' + t + '**');
+        else paras.push(t);
+      }
+    });
+    // Fallback: whole text split on double newlines
+    if (!paras.length) {
+      const t = doc.body.textContent.trim();
+      return t.split(/\n\s*\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    }
+    return paras;
+  }
+
+  // Combine segmented bilara text (root_text map keyed dn31:1.1 …) in order
+  function segmentsToParagraphs(map) {
+    if (!map || typeof map !== 'object') return [];
+    const keys = Object.keys(map).sort((a, b) => {
+      // Numeric-aware sort on the "1.2.3" part after the colon
+      const pa = (a.split(':')[1] || '').split('.').map(Number);
+      const pb = (b.split(':')[1] || '').split('.').map(Number);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+      }
+      return 0;
+    });
+    // Join into readable paragraphs — group by the major segment number
+    const out = [];
+    let cur = '', curMajor = null;
+    keys.forEach(k => {
+      const major = (k.split(':')[1] || '').split('.')[0];
+      if (curMajor !== null && major !== curMajor) { if (cur.trim()) out.push(cur.trim()); cur = ''; }
+      cur += map[k] + ' ';
+      curMajor = major;
+    });
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  const SC_API = 'https://suttacentral.net/api';
+
+  async function fetchFromSC(uid) {
+    uid = uid.trim().toLowerCase().replace(/\s+/g, '');
+    if (!uid) throw new Error('Sutta ID မထည့်ရသေးပါ');
+
+    // 1) Myanmar (legacy pmt) — has `translation` (Myanmar HTML) + root_text (Pāḷi)
+    let myParas = [], paliParas = [], title = uid, pali = '';
+    let gotMyanmar = false;
+    try {
+      const res = await fetch(`${SC_API}/suttas/${encodeURIComponent(uid)}/pmt?lang=my`);
+      if (res.ok) {
+        const d = await res.json();
+        const myHtml = d.translation?.text || d.translation || '';
+        if (myHtml) { myParas = htmlToParagraphs(typeof myHtml === 'string' ? myHtml : ''); gotMyanmar = myParas.length > 0; }
+        // Pāḷi from same payload
+        const paliHtml = d.root_text?.text || d.bilara_root_text || '';
+        if (paliHtml && typeof paliHtml === 'string') paliParas = htmlToParagraphs(paliHtml);
+        // Title
+        title = d.suttaplex?.original_title || d.suttaplex?.translated_title || uid;
+      }
+    } catch (e) { /* try next */ }
+
+    // 2) Pāḷi from bilara if we didn't get it
+    if (!paliParas.length) {
+      try {
+        const res = await fetch(`${SC_API}/bilarasuttas/${encodeURIComponent(uid)}/sujato?lang=en`);
+        if (res.ok) {
+          const d = await res.json();
+          paliParas = segmentsToParagraphs(d.root_text);
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    // 3) English fallback (always available via sujato) if no Myanmar
+    let enParas = [];
+    if (!gotMyanmar) {
+      try {
+        const res = await fetch(`${SC_API}/bilarasuttas/${encodeURIComponent(uid)}/sujato?lang=en`);
+        if (res.ok) {
+          const d = await res.json();
+          enParas = segmentsToParagraphs(d.translation_text);
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    if (!myParas.length && !paliParas.length && !enParas.length) {
+      throw new Error(`"${uid}" — data မတွေ့ပါ။ ID စစ်ဆေးပါ (e.g. dn31, mn10, sn56.11)`);
+    }
+
+    // Build sutta record — Myanmar-first; if no Myanmar, show English body under Myanmar slot with note
+    const rec = {
+      my: title,
+      pali: uid.toUpperCase(),
+      source: `SuttaCentral · ${uid}${gotMyanmar ? ' · မြန်မာပြန် (pmt)' : ' · Pāḷi + English'}`,
+      context: gotMyanmar ? 'Pitaka Myanmar Translation (pmt) မှ ရယူထားသည်။' : 'Myanmar translation မရှိသေး၍ Pāḷi + English ပြသထားသည်။',
+      my_body: gotMyanmar ? myParas : (enParas.length ? enParas : ['(Myanmar/English translation not available for this sutta)']),
+      pali_body: paliParas,
+      external: `https://suttacentral.net/${uid}`,
+      _fetched: true,
+    };
+    const key = 'sc-' + uid;
+    SUTTAS[key] = rec;
+    fetchedSuttas[key] = rec;
+    await dbPutFetched();
+    return key;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // State
+  // ═══════════════════════════════════════════════════════════════
+
+  const activePitaka = ref('sutta');
+  const activeSutta = ref(null);
+  const searchText = ref('');        // raw input (v-model)
+  const searchQ = ref('');           // debounced, trimmed, lowercased query
+  const showFavs = ref(false);
+  const readerHighlight = ref('');   // carries the query into the reader for in-text highlighting
+
+  function favSet() { try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch { return new Set(); } }
+  function saveFav(s) { localStorage.setItem(FAV_KEY, JSON.stringify([...s])); }
+  const favs = ref(favSet());
+
+  // ---- Reader font-size (read-mode content scale) ----
+  const READER_SCALE_KEY = 'tipitaka.reader.scale';
+  function getReaderScale() { return parseFloat(localStorage.getItem(READER_SCALE_KEY)) || 1; }
+  function setReaderScale(v) {
+    v = Math.min(1.6, Math.max(0.85, Math.round(v * 100) / 100));
+    localStorage.setItem(READER_SCALE_KEY, String(v));
+    document.documentElement.style.setProperty('--rsc', v);
+  }
+  setReaderScale(getReaderScale()); // apply on load
+  function readerScaleDown() { setReaderScale(getReaderScale() - 0.1); }
+  function readerScaleUp() { setReaderScale(getReaderScale() + 0.1); }
+  function readerScaleReset() { setReaderScale(1); }
+
+  // ---- Reading comfort: line-height + column width (persisted) ----
+  const LINE_KEY = 'tipitaka.reader.line';   // 'compact' | 'cozy' | 'airy'
+  const WIDTH_KEY = 'tipitaka.reader.width';  // 'narrow' | 'normal' | 'wide'
+  const LINE_STEPS = ['compact', 'cozy', 'airy'];
+  const LINE_VAL = { compact: 1.7, cozy: 2, airy: 2.35 };
+  const WIDTH_STEPS = ['narrow', 'normal', 'wide'];
+  const WIDTH_VAL = { narrow: '620px', normal: '760px', wide: '920px' };
+  const lineMode = ref(localStorage.getItem(LINE_KEY) || 'cozy');
+  const widthMode = ref(localStorage.getItem(WIDTH_KEY) || 'normal');
+  function applyComfort() {
+    document.documentElement.style.setProperty('--rlh', LINE_VAL[lineMode.value] || 2);
+    document.documentElement.style.setProperty('--rmw', WIDTH_VAL[widthMode.value] || '760px');
+  }
+  applyComfort();
+  function cycleLine() {
+    lineMode.value = LINE_STEPS[(LINE_STEPS.indexOf(lineMode.value) + 1) % LINE_STEPS.length];
+    localStorage.setItem(LINE_KEY, lineMode.value);
+    applyComfort();
+  }
+  function cycleWidth() {
+    widthMode.value = WIDTH_STEPS[(WIDTH_STEPS.indexOf(widthMode.value) + 1) % WIDTH_STEPS.length];
+    localStorage.setItem(WIDTH_KEY, widthMode.value);
+    applyComfort();
+  }
+
+  // ---- Reading progress + continue-reading ----
+  const READ_KEY = 'tipitaka.read.v1';       // set of sutta keys the user has opened
+  const LAST_KEY = 'tipitaka.lastread.v1';   // {key, y} — last sutta + scroll position
+  function readSet() { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch { return new Set(); } }
+  function saveReadSet(s) { localStorage.setItem(READ_KEY, JSON.stringify([...s])); }
+  function setLastRead(key, y) { localStorage.setItem(LAST_KEY, JSON.stringify({ key, y: Math.round(y || 0) })); }
+  function getLastRead() { try { return JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch { return null; } }
+  const readKeys = ref(readSet());
+  const lastRead = ref(getLastRead());
+  function markRead(key) { const s = readSet(); if (!s.has(key)) { s.add(key); saveReadSet(s); } readKeys.value = s; }
+  function isRead(key) { return readKeys.value.has(key); }
+  // Remember scroll position while reading (throttled) + reading-progress bar
+  const readProgress = ref(0);
+  const showTop = ref(false);
+  function scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  let scrollSaveTimer = null;
+  window.addEventListener('scroll', () => {
+    showTop.value = window.scrollY > 600;        // FAB visible once scrolled down (any view)
+    if (!activeSutta.value) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    readProgress.value = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 100;
+    clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(() => { if (activeSutta.value) setLastRead(activeSutta.value, window.scrollY); }, 250);
+  }, { passive: true });
+
+  // Deterministic daily pick — same sutta all day, changes at midnight
+  function dailySuttaKey() {
+    const keys = Object.keys(SUTTAS).sort();
+    if (!keys.length) return null;
+    const d = new Date();
+    const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+    return keys[seed % keys.length];
+  }
+
+  // ---- Theme (jataka550 system: light/dark; legacy values parchment→light, royal→dark) ----
+  const theme = ref('light');
+  function normalizeTheme(t) {
+    if (t === 'parchment') return 'light';   // legacy tipitaka.theme value
+    if (t === 'royal') return 'dark';        // legacy tipitaka.theme value
+    return THEMES.includes(t) ? t : 'light';
+  }
+  function applyTheme(t) {
+    t = normalizeTheme(t);
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem(THEME_KEY, t);
+    theme.value = t;
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  function cycleTheme() {
+    const cur = normalizeTheme(document.documentElement.dataset.theme || 'light');
+    const t = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+    applyTheme(t);
+    toast(t === 'light' ? '☀️ Light' : t === 'sepia' ? '📖 Sepia' : '🌙 Dark');
+  }
+
+  // ---- Toast ----
+  const toastMsg = ref('');
+  const toastShow = ref(false);
+  let toastTimer;
+  function toast(msg) {
+    toastMsg.value = msg;
+    toastShow.value = true;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastShow.value = false; }, 1800);
+  }
+
+  // ---- Search helpers ----
+  function escHtml(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+  // Build a highlighted snippet around the first match: …before <mark>match</mark> after…
+  function makeSnippet(text, q) {
+    const idx = text.toLowerCase().indexOf(q);
+    if (idx < 0) return null;
+    const start = Math.max(0, idx - 45);
+    const end = Math.min(text.length, idx + q.length + 75);
+    return (start > 0 ? '…' : '') +
+      escHtml(text.slice(start, idx)) +
+      '<mark>' + escHtml(text.slice(idx, idx + q.length)) + '</mark>' +
+      escHtml(text.slice(idx + q.length, end)) +
+      (end < text.length ? '…' : '');
+  }
+
+  // Curated "major suttas" for the huge nikāyas (SN 7762, AN 9557 — can't fetch all)
+  const SN_MAJOR = ['sn1.1','sn1.10','sn2.26','sn3.8','sn3.25','sn4.19','sn5.10','sn6.1','sn6.2','sn7.1','sn7.2','sn8.1','sn11.3','sn12.2','sn12.15','sn12.23','sn12.61','sn12.65','sn15.3','sn15.13','sn17.5','sn20.7','sn22.59','sn22.86','sn22.95','sn35.28','sn35.197','sn36.6','sn36.21','sn42.11','sn44.1','sn45.8','sn46.51','sn47.19','sn47.20','sn48.10','sn54.1','sn55.21','sn56.11'];
+  const AN_MAJOR = ['an1.21','an2.19','an3.62','an3.65','an3.66','an3.100','an4.10','an4.36','an4.55','an4.184','an5.57','an5.161','an5.177','an6.19','an6.63','an7.6','an7.64','an8.6','an8.53','an8.54','an9.20','an10.60','an10.61','an11.1','an11.16'];
+  const NIKAYA_UIDS = {
+    dn:  { count: 34,  uid: i => 'dn' + i },
+    mn:  { count: 152, uid: i => 'mn' + i },
+    kp:  { count: 9,   uid: i => 'kp' + i },
+    ud:  { count: 80,  uid: i => 'ud' + i },       // Udāna
+    iti: { count: 112, uid: i => 'iti' + i },      // Itivuttaka
+    snp: { count: 71,  uid: i => 'snp' + i },      // Sutta Nipāta (flat count approx)
+    vv:  { count: 85,  uid: i => 'vv' + i },       // Vimānavatthu — heavenly-mansion stories
+    pv:  { count: 51,  uid: i => 'pv' + i },       // Petavatthu — ghost-realm stories
+    bv:  { count: 29,  uid: i => 'bv' + i },       // Buddhavaṃsa — the 28 Buddhas
+    ja:  { count: 547, uid: i => 'ja' + i },       // Jātaka — all 547 birth-stories (long fetch)
+    snMajor: { list: SN_MAJOR },                    // curated SN
+    anMajor: { list: AN_MAJOR },                    // curated AN
+  };
+
+  const NIKAYA_NAMES = {
+    dn:  'ဒီဃနိကာယ်',        mn:  'မဇ္ဈိမနိကာယ်',    sn:  'သံယုတ္တနိကာယ်',
+    an:  'အင်္ဂုတ္တရနိကာယ်',  kp:  'ခုဒ္ဒကပါဌ',       dhp: 'ဓမ္မပဒ',
+    snp: 'သုတ်နိပါတ်',       ud:  'ဥဒါန်',          iti: 'ဣတိဝုတ်',
+    thag:'ထေရဂါထာ',        thig:'ထေရီဂါထာ',       vv:  'ဝိမာနဝတ္ထု',
+    pv:  'ပေတဝတ္ထု',        ja:  'ဇာတ်',           bv:  'ဗုဒ္ဓဝင်',
+    cp:  'စရိယာပိဋက',
+  };
+  function nikayaOf(uid) {
+    const m = uid.match(/^([a-z]+)/);
+    return m ? m[1] : 'other';
+  }
+  // Numeric-aware sort for uids like dn1, dn12, sn56.11
+  function uidNumKey(uid) {
+    return uid.replace(/[a-z]+/gi, '').split('.').map(n => parseInt(n, 10) || 0);
+  }
+
+  // Download a fetched nikāya group as Markdown or JSON
+  function downloadGroup(book, format) {
+    const keys = (book.children || []).map(ch => ch.key).filter(k => SUTTAS[k]);
+    if (!keys.length) { toast('ဒေါင်းလုဒ်ရန် data မရှိ'); return; }
+    const nkLabel = (book.pali || 'suttas').replace(/[^a-zA-Z0-9]+/g, '_');
+    let blob, fname;
+
+    if (format === 'json') {
+      const out = { meta: { source: 'SuttaCentral', group: book.my, exportedAt: new Date().toISOString(), count: keys.length }, suttas: {} };
+      keys.forEach(k => { out.suttas[k] = SUTTAS[k]; });
+      blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      fname = `tipitaka_${nkLabel}.json`;
+    } else {
+      // Markdown — readable Myanmar-first
+      const parts = [`# ${book.my}`, '', `_${keys.length} suttas · SuttaCentral · ${new Date().toLocaleDateString()}_`, '', '---', ''];
+      keys.forEach(k => {
+        const s = SUTTAS[k];
+        parts.push(`## ${s.my} · ${s.pali}`, '', `*${s.source}*`, '');
+        if (s.context) parts.push(`> ${s.context}`, '');
+        parts.push('### မြန်မာ', '', ...s.my_body, '');
+        if (s.pali_body?.length) parts.push('### Pāḷi', '', ...s.pali_body, '');
+        parts.push('', '---', '');
+      });
+      blob = new Blob([parts.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      fname = `tipitaka_${nkLabel}.md`;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fname; a.click();
+    URL.revokeObjectURL(url);
+    toast(`⬇ ${keys.length} suttas · ${format.toUpperCase()}`);
+  }
+
+  // Add fetched suttas as virtual books at the bottom of Sutta Piṭaka, grouped by nikāya
+  function injectFetchedBook() {
+    const keys = Object.keys(fetchedSuttas);
+    const sutta = PITAKAS_R.find(p => p.id === 'sutta');
+    // Remove any prior injected books
+    sutta.books = sutta.books.filter(b => !b._fetched);
+    if (!keys.length) return;
+
+    // Group fetched suttas by nikāya
+    const groups = {};
+    keys.forEach(k => {
+      const uid = k.replace(/^sc-/, '');
+      const nk = nikayaOf(uid);
+      (groups[nk] = groups[nk] || []).push({ key: k, uid });
+    });
+
+    // Order groups by canonical sequence
+    const ORDER = ['dn','mn','sn','an','kp','dhp','ud','iti','snp','vv','pv','thag','thig','ja','bv','other'];
+    const orderedNks = Object.keys(groups).sort((a, b) => {
+      const ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+
+    orderedNks.forEach(nk => {
+      const items = groups[nk].sort((a, b) => {
+        const na = uidNumKey(a.uid), nb = uidNumKey(b.uid);
+        for (let i = 0; i < Math.max(na.length, nb.length); i++) {
+          if ((na[i] || 0) !== (nb[i] || 0)) return (na[i] || 0) - (nb[i] || 0);
+        }
+        return 0;
+      });
+      sutta.books.push({
+        _fetched: true,
+        my: `🌐 ${NIKAYA_NAMES[nk] || nk.toUpperCase()} — ရယူထားသော`,
+        pali: `Fetched · ${nk.toUpperCase()}`,
+        desc: `${items.length} suttas · offline သိမ်းထား`,
+        children: items.map(({ key, uid }) => ({
+          my: fetchedSuttas[key].my || uid,
+          pali: uid.toUpperCase(),
+          count: '📖',
+          key,
+        })),
+      });
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // Computed views
+  // ═══════════════════════════════════════════════════════════════
+
+  const pitakas = computed(() => importedStructure.value || PITAKAS_R);
+  const pitaka = computed(() => pitakas.value.find(p => p.id === activePitaka.value) || pitakas.value[0]);
+  const currentSutta = computed(() => activeSutta.value ? SUTTAS[activeSutta.value] : null);
+  const suttaEntries = computed(() => Object.entries(SUTTAS));
+  const isFav = computed(() => favs.value.has(activeSutta.value));
+  const favsCount = computed(() => favs.value.size);
+  const favList = computed(() => [...favs.value].map(key => ({ key, s: SUTTAS[key] })).filter(x => x.s));
+
+  const statsText = computed(() => {
+    const suttaCount = Object.keys(SUTTAS).length;
+    const readCount = [...readKeys.value].filter(k => SUTTAS[k]).length;
+    return `${suttaCount} suttas · ✓ ${readCount} ဖတ်ပြီး · ★ ${favs.value.size} · Full Tipiṭaka structure indexed`;
+  });
+
+  const dataBtnTitle = computed(() => {
+    const total = Object.keys(SUTTAS).length;
+    const imported = total - Object.keys(EMBEDDED_SUTTAS).length;
+    return imported > 0
+      ? `${total} suttas (${imported} imported + ${Object.keys(EMBEDDED_SUTTAS).length} bundled) — click to manage`
+      : `${total} bundled suttas — no imported data yet. Click for import guide.`;
+  });
+  const dataBtnStyle = computed(() => {
+    const imported = Object.keys(SUTTAS).length - Object.keys(EMBEDDED_SUTTAS).length;
+    return { color: imported > 0 ? 'var(--accent)' : '' };
+  });
+
+  // ▶ Continue reading — reopen last sutta at the saved scroll position
+  const contCard = computed(() => {
+    const last = lastRead.value;
+    return (last && SUTTAS[last.key]) ? SUTTAS[last.key] : null;
+  });
+
+  // 📅 Daily verse — deterministic per-day pick from the whole library
+  const dailyCard = computed(() => {
+    const dk = dailySuttaKey();
+    const last = lastRead.value;
+    if (!dk || !SUTTAS[dk] || dk === (last && last.key)) return null;
+    const ds = SUTTAS[dk];
+    const firstLine = (ds.my_body || []).map(l => String(l || '').replace(/\*\*/g, '').trim()).find(l => l.length > 20) || '';
+    const excerpt = firstLine ? firstLine.slice(0, 180) + (firstLine.length > 180 ? '…' : '') : '';
+    return { key: dk, s: ds, excerpt };
+  });
+
+  // ---- Smart paragraphs — classification rules identical to the vanilla renderer ----
+  // Detects: **bold**, headings (short all-bold), numbered items (၁) ၂) 1) 2)),
+  // quoted speech (leading "), and editorial notes ( (...) ).
+  function hlEsc(text, q) {
+    if (!q) return escHtml(text);
+    let rest = String(text), out = '', idx;
+    while ((idx = rest.toLowerCase().indexOf(q)) >= 0) {
+      out += escHtml(rest.slice(0, idx)) + '<mark class="search-mark">' + escHtml(rest.slice(idx, idx + q.length)) + '</mark>';
+      rest = rest.slice(idx + q.length);
+    }
+    return out + escHtml(rest);
+  }
+  // Render inline **bold** safely (escape data; only <strong>/<mark> tags are emitted)
+  function inlineBoldHtml(text, q) {
+    const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+    return parts.map(part => {
+      if (/^\*\*[^*]+\*\*$/.test(part)) return '<strong>' + hlEsc(part.slice(2, -2), q) + '</strong>';
+      return part ? hlEsc(part, q) : '';
+    }).join('');
+  }
+  function smartParas(lines, q) {
+    if (!Array.isArray(lines)) return [];
+    return lines.map(raw => {
+      const line = String(raw || '');
+      // Classify the paragraph
+      const trimmed = line.trim();
+      const isHeading = /^\*\*.+\*\*/.test(trimmed) && trimmed.replace(/\*\*/g, '').length < 60;
+      // Myanmar or arabic numbered list item
+      const numMatch = trimmed.match(/^([၀-၉]+|\d+)\s*[\)\.]/);
+      const isQuote = /^["“]/.test(trimmed);
+      const isNote = /^\(/.test(trimmed) && /\)$/.test(trimmed);
+
+      let cls = 'sp-para';
+      if (isHeading) cls += ' sp-heading';
+      else if (numMatch) cls += ' sp-numbered';
+      else if (isQuote) cls += ' sp-quote';
+      else if (isNote) cls += ' sp-note';
+      return { cls, html: inlineBoldHtml(line, q) };
+    });
+  }
+  const readerParas = computed(() => {
+    const s = currentSutta.value;
+    if (!s) return { my: [], pali: [] };
+    const q = readerHighlight.value;
+    return { my: smartParas(s.my_body, q), pali: smartParas(s.pali_body, q) };
+  });
+
+  // ---- Full-text search — every bundled + fetched sutta body, with snippets & highlighting ----
+  const searchResults = computed(() => {
+    const q = searchQ.value;
+    if (!q) return { suttaHits: [], bookHits: [] };
+
+    // Collect matches: title hits rank above body hits; snippet from the matching body line
+    const suttaHits = [];
+    Object.entries(SUTTAS).forEach(([key, s]) => {
+      const titleHay = (s.my + ' ' + s.pali + ' ' + (s.source || '')).toLowerCase();
+      const titleHit = titleHay.includes(q);
+      let snippet = null, where = '';
+      for (const [body, lbl] of [[s.my_body, 'မြန်မာ'], [s.pali_body, 'Pāḷi']]) {
+        if (snippet || !Array.isArray(body)) continue;
+        for (const line of body) {
+          const sn = makeSnippet(String(line || ''), q);
+          if (sn) { snippet = sn; where = lbl; break; }
+        }
+      }
+      if (titleHit || snippet) {
+        suttaHits.push({ key, s, snippet, where, rank: (titleHit ? 2 : 0) + (snippet ? 1 : 0) });
+      }
+    });
+    suttaHits.sort((a, b) => b.rank - a.rank || (b.s._fetched ? 0 : 1) - (a.s._fetched ? 0 : 1));
+
+    // Book/structure matches
+    const bookHits = [];
+    pitakas.value.forEach(p => {
+      p.books.forEach(b => {
+        const hay = (b.my + ' ' + b.pali + ' ' + (b.desc || '')).toLowerCase();
+        if (hay.includes(q)) bookHits.push({ p, b });
+      });
+    });
+    return { suttaHits, bookHits };
+  });
+  const searchTotal = computed(() => searchResults.value.suttaHits.length + searchResults.value.bookHits.length);
+
+  // ---- Layout upgrade: sidebar, reading progress, prev/next navigation ----
+  const BASKET_ICONS = { vinaya: '⚖️', sutta: '📖', abhidhamma: '🧘' };
+  function basketIcon(id) { return BASKET_ICONS[id] || '📜'; }
+
+  // Mobile sidebar drawer (jataka550 pattern)
+  const drawerOpen = ref(false);
+  // Header progress line — share of suttas marked read (jataka550 pattern)
+  const readPct = computed(() => {
+    const total = Object.keys(SUTTAS).length;
+    return total ? Math.round([...readKeys.value].filter(k => SUTTAS[k]).length / total * 100) : 0;
+  });
+
+  // Sidebar stats card (same numbers as the footer stats line)
+  const statsBits = computed(() => ({
+    total: Object.keys(SUTTAS).length,
+    read: [...readKeys.value].filter(k => SUTTAS[k]).length,
+    favs: favs.value.size,
+  }));
+
+  // True only while the reader branch is the visible view
+  const readerMode = computed(() => !searchQ.value && !showFavs.value && !!activeSutta.value && !!SUTTAS[activeSutta.value]);
+
+  // Prev/next within the current context:
+  //  · fetched sutta → uid order inside its fetched nikāya group
+  //  · bundled/imported → SUTTAS insertion order (same order as the famous grid)
+  const readerNav = computed(() => {
+    const key = activeSutta.value;
+    if (!key || !SUTTAS[key]) return { prev: null, next: null };
+    let order;
+    if (SUTTAS[key]._fetched && key.startsWith('sc-')) {
+      const nk = nikayaOf(key.replace(/^sc-/, ''));
+      order = Object.keys(SUTTAS)
+        .filter(k => SUTTAS[k] && SUTTAS[k]._fetched && k.startsWith('sc-') && nikayaOf(k.replace(/^sc-/, '')) === nk)
+        .sort((a, b) => {
+          const na = uidNumKey(a.replace(/^sc-/, '')), nb = uidNumKey(b.replace(/^sc-/, ''));
+          for (let i = 0; i < Math.max(na.length, nb.length); i++) {
+            if ((na[i] || 0) !== (nb[i] || 0)) return (na[i] || 0) - (nb[i] || 0);
+          }
+          return 0;
+        });
+    } else {
+      order = Object.keys(SUTTAS).filter(k => SUTTAS[k] && !SUTTAS[k]._fetched);
+    }
+    const i = order.indexOf(key);
+    const mk = k => (k && SUTTAS[k] ? { key: k, my: SUTTAS[k].my } : null);
+    return {
+      prev: i > 0 ? mk(order[i - 1]) : null,
+      next: (i >= 0 && i < order.length - 1) ? mk(order[i + 1]) : null,
+    };
+  });
+
+  // Sidebar book list click — return to browse first, then scroll to + open the book
+  function sideJump(idx) {
+    activeSutta.value = null;
+    showFavs.value = false;
+    readerHighlight.value = '';
+    searchText.value = ''; searchQ.value = '';
+    drawerOpen.value = false;
+    nextTick(() => jumpToBook(idx));
+  }
+
+  let searchTimer;
+  watch(searchText, v => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { searchQ.value = v.trim().toLowerCase(); }, 180);   // debounce — full-text over many fetched suttas
+  });
+
+  // ═══════════════════════════════════════════════════════════════
+  // Actions
+  // ═══════════════════════════════════════════════════════════════
+
+  function selectPitaka(id) {
+    activePitaka.value = id;
+    activeSutta.value = null;
+    showFavs.value = false;
+    searchText.value = ''; searchQ.value = '';
+    drawerOpen.value = false;
+  }
+
+  // Opening a sutta counts as reading it + becomes the continue-reading target
+  function openSutta(key, highlight) {
+    showFavs.value = false;
+    readerHighlight.value = highlight || '';
+    readProgress.value = 0;
+    activeSutta.value = key;
+    markRead(key);
+    setLastRead(key, 0);
+    lastRead.value = { key, y: 0 };
+  }
+  function openSuttaTop(key) {
+    openSutta(key);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function closeSutta() {
+    activeSutta.value = null;
+    readerHighlight.value = '';
+    lastRead.value = getLastRead();
+  }
+  function openContinue() {
+    const last = getLastRead();
+    if (!last || !SUTTAS[last.key]) return;
+    openSutta(last.key);
+    setTimeout(() => window.scrollTo({ top: last.y || 0 }), 60);
+  }
+
+  // Arrived from search? Highlight every match in the body and jump to the first one.
+  function openHit(key) {
+    const q = searchQ.value;
+    searchText.value = ''; searchQ.value = '';
+    openSutta(key, q);
+    window.scrollTo({ top: 0 });
+    nextTick(() => setTimeout(() => {
+      const first = document.querySelector('.sutta mark.search-mark');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120));
+  }
+  function openBookHit(bh) {
+    activePitaka.value = bh.p.id;
+    showFavs.value = false;
+    searchText.value = ''; searchQ.value = '';
+  }
+
+  function toggleFav() {
+    const key = activeSutta.value;
+    const f = favSet();
+    f.has(key) ? f.delete(key) : f.add(key);
+    saveFav(f);
+    favs.value = f;
+    toast(f.has(key) ? '★ Favorited' : '☆ Removed');
+  }
+  function showFavorites() {
+    if (!favs.value.size) { toast('No favorites yet'); return; }
+    activeSutta.value = null;
+    showFavs.value = true;
+  }
+
+  function copySutta() {
+    const s = currentSutta.value;
+    if (!s) return;
+    const txt = `${s.my} · ${s.pali}\n${s.source}\n\n${s.my_body.join('\n\n')}\n\n---\n\n${s.pali_body.join('\n\n')}`;
+    navigator.clipboard.writeText(txt).then(() => toast('📋 Copied'));
+  }
+
+  const canShare = typeof navigator !== 'undefined' && !!navigator.share;
+  async function shareSutta() {
+    const s = currentSutta.value;
+    if (!s) return;
+    const text = `${s.my} · ${s.pali}\n${s.source}\n\n${s.my_body.join('\n\n')}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: `${s.my} · ${s.pali}`, text }); }
+      catch (e) { /* user cancelled — no-op */ }
+    } else {
+      copySutta();   // fallback: copy to clipboard where Web Share isn't available (e.g. desktop)
+    }
+  }
+
+  const fetchFullBusy = ref(false);
+  async function fetchFull() {
+    const s = currentSutta.value;
+    if (!s || !s.scUid) return;
+    fetchFullBusy.value = true;
+    try {
+      const fk = await fetchFromSC(s.scUid);
+      injectFetchedBook();
+      openSutta(fk);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast('✅ အပြည့်အစုံ ရရှိပြီး');
+    } catch (e) {
+      toast('⚠ ' + e.message);
+    } finally {
+      fetchFullBusy.value = false;
+    }
+  }
+
+  // ---- Books accordion + group jump ----
+  const openBooks = ref(new Set());
+  function bookKey(idx) { return activePitaka.value + ':' + idx; }
+  function isBookOpen(idx) { return openBooks.value.has(bookKey(idx)); }
+  function toggleBook(idx) {
+    const s = new Set(openBooks.value);
+    const k = bookKey(idx);
+    s.has(k) ? s.delete(k) : s.add(k);
+    openBooks.value = s;
+  }
+  function jumpToBook(idx) {
+    const s = new Set(openBooks.value);
+    s.add(bookKey(idx));
+    openBooks.value = s;
+    nextTick(() => {
+      const target = document.getElementById('book-' + idx);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  function hasExpand(book) { return !!((book.children && book.children.length) || SUTTAS[book.key]); }
+  function childBadge(ch) {
+    if (SUTTAS[ch.key]) return readKeys.value.has(ch.key) ? '· ✓ ဖတ်ပြီး' : '· 📖 ဖတ်ရန်';
+    if (ch.link) return '· 🔗 ဖွင့်ရန်';
+    return '· 🌐 ရယူရန်';
+  }
+  // Every row is actionable — embedded sutta, linked tool, or in-app fetch
+  function childClick(ch) {
+    if (SUTTAS[ch.key]) { openSuttaTop(ch.key); return; }
+    if (ch.link) { location.href = ch.link; return; }
+    // No embedded data → open the in-app SuttaCentral fetch panel (pulls Myanmar + Pāḷi INTO the app)
+    openFetch();
+    if (ch.scUid) fetchUid.value = ch.scUid;
+  }
+
+  // ---- Import / Data buttons ----
+  const importFileEl = ref(null);
+  function onImportFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      let blob;
+      try { blob = JSON.parse(ev.target.result); }
+      catch { toast('⚠ JSON မှား — Invalid JSON'); return; }
+      const n = applyImported(blob);
+      if (!n) { toast('⚠ သုတ် data မတွေ့ပါ (no suttas found)'); return; }
+      try {
+        await dbPut(blob); // persist to IndexedDB for offline
+        toast(`✅ ${n} သုတ် ထည့်သွင်းပြီး — offline သိမ်းထားပြီ`);
+      } catch (err) {
+        // Even if persist fails, data is live for this session
+        toast(`✅ ${n} သုတ် (session only — persist failed: ${err.message})`);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  async function dataBtnClick() {
+    const total = Object.keys(SUTTAS).length;
+    const embeddedN = Object.keys(EMBEDDED_SUTTAS).length;
+    const imported = total - embeddedN;
+    if (imported > 0) {
+      if (confirm(
+        `📊 Data status:\n` +
+        `• ${embeddedN} bundled suttas (always available)\n` +
+        `• ${imported} imported suttas (offline in IndexedDB)\n` +
+        `• ${total} total\n\n` +
+        `Imported data ကို ဖျက်မလား? (Clear imported data?)`
+      )) {
+        await dbClear();
+        Object.keys(SUTTAS).forEach(k => { delete SUTTAS[k]; });
+        Object.assign(SUTTAS, EMBEDDED_SUTTAS);
+        importedStructure.value = null;
+        importedMeta = null;
+        toast('Imported data ဖျက်ပြီး');
+      }
+    } else {
+      alert(
+        `📥 ပိဋကတ်သုံးပုံ Full Data\n\n` +
+        `နည်း ၂ မျိုးဖြင့် app ထဲသို့ တကယ့် data ထည့်နိုင်သည်:\n\n` +
+        `🌐 နည်း ၁ (အလွယ်ဆုံး): 🌐 button ကို နှိပ်၍ Sutta ID ထည့်ပါ။\n` +
+        `   SuttaCentral မှ တကယ့် မြန်မာဘာသာပြန် (pmt) + Pāḷi ကို\n` +
+        `   app ထဲသို့ တိုက်ရိုက် ရယူ၍ offline သိမ်းပါမည်။\n\n` +
+        `⬆ နည်း ၂ (JSON file): ⬆ button ဖြင့် JSON ဖိုင် import လုပ်ပါ။\n` +
+        `   Format: { "meta":{...}, "suttas":{ "key":{ "my":"...", "pali":"...", "my_body":["..."], "pali_body":["..."] } } }\n\n` +
+        `ယခု: ${embeddedN} bundled suttas ချက်ချင်း ဖတ်နိုင်သည်။`
+      );
+    }
+  }
+
+  // ---- SuttaCentral fetch panel ----
+  const FAMOUS_IDS = [
+    { id: 'dn31', label: 'သိင်္ဂါလောဝါဒ' },
+    { id: 'dn16', label: 'မဟာပရိနိဗ္ဗာန်' },
+    { id: 'dn22', label: 'မဟာသတိပဋ္ဌာန' },
+    { id: 'mn10', label: 'သတိပဋ္ဌာန' },
+    { id: 'mn118', label: 'အာနာပါနသတိ' },
+    { id: 'sn56.11', label: 'ဓမ္မစကြာ' },
+    { id: 'sn35.28', label: 'အာဒိတ္တ (မီး)' },
+    { id: 'an3.65', label: 'ကာလာမ' },
+    { id: 'an10.60', label: 'ဂိရိမာနန္ဒ' },
+    { id: 'snp1.8', label: 'မေတ္တာ' },
+    { id: 'kp5', label: 'မင်္ဂလ' },
+    { id: 'dhp1', label: 'ဓမ္မပဒ ၁' },
+  ];
+  const showFetch = ref(false);
+  const fetchUid = ref('');
+  const fetchBusy = ref(false);
+  const fetchInputEl = ref(null);
+  const fetchStatusKind = ref('');    // '' | 'ok' | 'err'
+  const fetchStatusText = ref('');
+  const sectionText = ref('');
+  const sectionInputEl = ref(null);
+  const batchBusy = ref(false);
+  const batchCancel = ref(false);
+  const progress = reactive({ show: false, pct: 0, label: '', indet: false });
+  function setFetchStatus(kind, text) { fetchStatusKind.value = kind; fetchStatusText.value = text; }
+
+  function openFetch() {
+    showFetch.value = true;
+    setFetchStatus('', '');
+    nextTick(() => setTimeout(() => { if (fetchInputEl.value) fetchInputEl.value.focus(); }, 50));
+  }
+  function closeFetch() { showFetch.value = false; }
+
+  async function doFetch() {
+    const uid = fetchUid.value.trim();
+    if (!uid) { if (fetchInputEl.value) fetchInputEl.value.focus(); return; }
+    setFetchStatus('', '');
+    fetchBusy.value = true;
+    progress.show = true; progress.indet = true; progress.pct = 0;
+    progress.label = `⏳ ${uid} — SuttaCentral မှ ရယူနေသည်...`;
+    try {
+      const key = await fetchFromSC(uid);
+      setFetchStatus('ok', `✅ ရရှိပြီး — ဖတ်ရန် ဖွင့်နေသည်...`);
+      injectFetchedBook();
+      activePitaka.value = 'sutta';
+      openSutta(key);
+      setTimeout(() => { closeFetch(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 500);
+    } catch (e) {
+      // CORS or network hint
+      const msg = /Failed to fetch|NetworkError|CORS/i.test(e.message)
+        ? 'ကွန်ရက် သို့ CORS ပြဿနာ — internet ရှိမရှိ စစ်ပါ။ (Some browsers block cross-site fetch on file://; use the hosted GitHub Pages version.)'
+        : e.message;
+      setFetchStatus('err', '⚠ ' + msg);
+    } finally {
+      fetchBusy.value = false;
+      progress.indet = false; progress.show = false;
+    }
+  }
+
+  // ---- Batch fetch a whole nikāya / curated set ----
+  async function batchFetch(nikaya) {
+    const spec = NIKAYA_UIDS[nikaya];
+    if (!spec) return;
+    batchCancel.value = false;
+    const uids = spec.list ? spec.list.slice() : Array.from({ length: spec.count }, (_, i) => spec.uid(i + 1));
+    progress.show = true; progress.pct = 0; progress.indet = false;
+    batchBusy.value = true;
+    setFetchStatus('', '');
+    let done = 0, ok = 0, fail = 0;
+    for (const uid of uids) {
+      if (batchCancel.value) break;
+      progress.label = `${uid} ရယူနေသည်... (${done}/${uids.length} · ✓${ok} ✗${fail})`;
+      try {
+        await fetchFromSC(uid);
+        ok++;
+      } catch (e) { fail++; }
+      done++;
+      progress.pct = Math.round((done / uids.length) * 100);
+      // Polite delay to avoid hammering the API
+      await new Promise(r => setTimeout(r, 350));
+    }
+    injectFetchedBook();
+    batchBusy.value = false;
+    progress.label = batchCancel.value
+      ? `⏹ ရပ်လိုက်သည် — ${ok} suttas ရရှိပြီး (offline သိမ်းထား)`
+      : `✅ ပြီးပြီ — ${ok} suttas ရရှိ · ${fail} မရ (offline သိမ်းထား)`;
+    setFetchStatus('ok', `${ok} suttas ကို app ထဲ သိမ်းပြီး။ Sutta Piṭaka အောက်ဆုံးတွင် ကြည့်ပါ။`);
+  }
+
+  // Multi-section fetch: verse anthologies nested as base{book}.{verse} (thag1.1, thig5.10, cp1.1).
+  // The button carries its own code (data-multi) + book count, so clicking auto-knows what to pull.
+  async function multiSectionFetch(base, maxBook, name) {
+    batchCancel.value = false;
+    progress.show = true; progress.pct = 0; progress.indet = false;
+    batchBusy.value = true;
+    setFetchStatus('', '');
+    let ok = 0, tried = 0;
+    const MAX_MISS = 4, MAX_N = 250;
+    for (let book = 1; book <= maxBook && !batchCancel.value; book++) {
+      let n = 1, miss = 0;
+      while (n <= MAX_N && miss < MAX_MISS && !batchCancel.value) {
+        const uid = `${base}${book}.${n}`;
+        progress.label = `${uid} ... (✓${ok} · ${tried} tried)`;
+        try { await fetchFromSC(uid); ok++; miss = 0; }
+        catch (e) { miss++; }
+        tried++; n++;
+        progress.pct = Math.round((book / maxBook) * 100);
+        await new Promise(r => setTimeout(r, 300));
+      }
+    }
+    injectFetchedBook();
+    batchBusy.value = false;
+    progress.pct = 100;
+    progress.label = batchCancel.value ? `⏹ ရပ် — ${ok} ရရှိ` : `✅ ${name} — ${ok} ဂါထာ/အခန်း ရရှိ (offline သိမ်းထား)`;
+    setFetchStatus('ok', ok ? `${ok} ကို app ထဲ သိမ်းပြီး။ Sutta Piṭaka အောက်ဆုံးတွင် ကြည့်ပါ။` : `${name} — data မတွေ့ပါ။`);
+  }
+
+  function confirmBatch(n) {
+    const spec = NIKAYA_UIDS[n];
+    if (!spec) return;
+    const cnt = spec.list ? spec.list.length : spec.count;
+    if (confirm(`${cnt} suttas ကို SuttaCentral မှ ရယူမည်။ (~${Math.ceil(cnt * 0.7 / 60)} မိနစ်ခန့် ကြာနိုင်သည်)\n\nဆက်လုပ်မလား?`)) {
+      batchFetch(n);
+    }
+  }
+  function confirmMulti(base, books, name) {
+    if (confirm(`${name} — ဂါထာ/အခန်း အားလုံး SuttaCentral မှ ရယူမည်။ (auto — ကြာနိုင်သည်)\n\nဆက်လုပ်မလား?`)) {
+      multiSectionFetch(base, books, name);
+    }
+  }
+
+  // ---- Section fetch: {prefix}.1, {prefix}.2 … until N consecutive misses ----
+  async function sectionFetch(prefix) {
+    prefix = prefix.trim().toLowerCase().replace(/[.\s]+$/, '');
+    if (!prefix) return;
+    batchCancel.value = false;
+    progress.show = true; progress.pct = 0; progress.indet = false;
+    batchBusy.value = true;
+    setFetchStatus('', '');
+    // If prefix has no number-dot, some books are flat (dn1, ud1). Detect: if prefix ends in a letter, use "prefix{n}"; else "prefix.{n}"
+    const dotted = /[a-z]+\d+$/.test(prefix) ? false : true; // e.g. "sn12" → dotted (sn12.1); "ud" → try ud1
+    const mk = dotted ? (n) => `${prefix}.${n}` : (n) => `${prefix}${n}`;
+    let n = 1, miss = 0, ok = 0, done = 0;
+    const MAX = 500, MAX_MISS = 5;
+    while (n <= MAX && miss < MAX_MISS && !batchCancel.value) {
+      const uid = mk(n);
+      progress.label = `${uid} ... (✓${ok} · ${done} tried)`;
+      try { await fetchFromSC(uid); ok++; miss = 0; }
+      catch (e) { miss++; }
+      done++; n++;
+      progress.pct = Math.min(100, Math.round((ok / Math.max(ok + miss, 10)) * 100));
+      await new Promise(r => setTimeout(r, 320));
+    }
+    injectFetchedBook();
+    batchBusy.value = false;
+    progress.pct = 100;
+    progress.label = batchCancel.value ? `⏹ ရပ် — ${ok} ရရှိ` : `✅ ${ok} suttas ရရှိ (${prefix} section)`;
+    setFetchStatus('ok', ok ? `${ok} suttas app ထဲ သိမ်းပြီး။` : `"${prefix}" — data မတွေ့ပါ။ prefix စစ်ပါ။`);
+  }
+  function sectionGoClick() {
+    const p = sectionText.value.trim();
+    if (!p) { if (sectionInputEl.value) sectionInputEl.value.focus(); return; }
+    if (confirm(`"${p}" section အားလုံး ရယူမည်။ (အဆုံးထိ auto — ကြာနိုင်သည်)\n\nဆက်လုပ်မလား?`)) sectionFetch(p);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && showFetch.value) closeFetch();
+  });
+
+  // ---- Init ----
+  // Hydrate any previously-imported full data from IndexedDB
+  hydrateImported();
+  // Hydrate previously-fetched suttas
+  (async () => {
+    try {
+      fetchedSuttas = await dbGetFetched();
+      const n = Object.keys(fetchedSuttas).length;
+      if (n) {
+        Object.assign(SUTTAS, fetchedSuttas);
+        injectFetchedBook();
+      }
+    } catch (e) { console.warn('fetched hydrate failed', e); }
+  })();
+
+  createApp({
+    setup() {
+      return {
+        // structure + navigation
+        pitakas, pitaka, activePitaka, selectPitaka,
+        // reader
+        activeSutta, currentSutta, readerParas, openSutta, openSuttaTop, closeSutta,
+        isFav, toggleFav, copySutta, shareSutta, canShare, fetchFull, fetchFullBusy,
+        readerScaleDown, readerScaleUp, readerScaleReset,
+        lineMode, widthMode, cycleLine, cycleWidth,
+        showTop, scrollTop,
+        // home cards + famous grid
+        contCard, openContinue, dailyCard, suttaEntries, isRead,
+        // books accordion
+        isBookOpen, toggleBook, jumpToBook, hasExpand, childBadge, childClick, downloadGroup,
+        // search
+        searchText, searchQ, searchResults, searchTotal, openHit, openBookHit,
+        // favorites
+        showFavs, showFavorites, favList, favsCount,
+        // header buttons
+        cycleTheme, dataBtnTitle, dataBtnStyle, dataBtnClick,
+        importFileEl, onImportFile,
+        // stats + toast
+        statsText, toastMsg, toastShow,
+        // layout upgrade: sidebar, reading progress, prev/next
+        basketIcon, statsBits, sideJump, readerMode, readProgress, readerNav,
+        drawerOpen, readPct,
+        // fetch modal
+        showFetch, openFetch, closeFetch, fetchUid, fetchInputEl, fetchBusy, doFetch,
+        FAMOUS_IDS, batchBusy, batchCancel, progress, confirmBatch, confirmMulti,
+        sectionText, sectionInputEl, sectionGoClick,
+        fetchStatusKind, fetchStatusText,
+      };
+    },
+  }).mount('#app');
+
+  // Remove the loading placeholder once mounted
+  const loadingEl = document.getElementById('vue-loading');
+  if (loadingEl) loadingEl.remove();
+</script>
+</body>
+</html>

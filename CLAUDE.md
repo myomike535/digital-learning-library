@@ -49,6 +49,10 @@ npm reaches the registry through the local proxy `http://127.0.0.1:8118` (env `H
 - `status: "draft"` is visible only in dev/tests/Vercel preview (`src/lib/drafts.ts`); in production builds the plugin replaces draft course.json and lessons with `null` — no draft text in `dist/`.
 - Progress lives in `localStorage` `mll:progress:v1` (`lib/courseProgress.ts`). `Course` in book.ts = *video* course; `ReadingCourse` = reading course.
 - Tests that render a lesson must `await loadLesson(…)` first (React 19 `use()` + Testing Library act quirk); scope role queries to a section — shiki output makes page-wide role queries slow.
+## Free tools (/tools)
+- Apps are copied from `D:\Software\Utilities.Tool` by `npm run sync:tools` (scripts/sync-tools.ts) into **generated** `public/apps/` — never edit there; guide [docs/TOOLS.md](docs/TOOLS.md).
+- `src/data/tools.json` = the published list (validated). Never publish PasswordManager, lowCodeValidator, MiniERP, ExpenseTracker, ToDo, BackupRestore or API-key AI apps.
+- `/apps/*` has its own relaxed CSP in vercel.json (inline + eval for Vue); the rest of the site keeps the strict CSP — keep the `/((?!apps/).*)` split.
 
 ## Code conventions
 - TypeScript strict, no `any`; types in `src/types/`. Named exports; one component per file, `PascalCase.tsx`; hooks `useXxx.ts`.

@@ -11,6 +11,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/books', label: 'Library' },
   { to: '/#learning-paths', label: 'Paths', anchor: true },
   { to: '/courses', label: 'Courses' },
+  { to: '/tools', label: 'Tools' },
   { to: '/about', label: 'About' },
 ];
 
@@ -20,6 +21,7 @@ export const FOOTER_ITEMS: NavItem[] = [
   { to: '/#learning-paths', label: 'Learning paths', anchor: true },
   { to: '/#coming-soon', label: 'Coming soon', anchor: true },
   { to: '/courses', label: 'Courses' },
+  { to: '/tools', label: 'Free tools' },
   { to: '/favorites', label: 'Saved books' },
   { to: '/about', label: 'About' },
 ];

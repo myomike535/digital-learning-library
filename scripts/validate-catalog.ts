@@ -12,6 +12,7 @@ import {
   validateCourses,
   validateLearningPaths,
   validateReadingCourse,
+  validateTools,
   type ValidationIssue,
 } from '../src/lib/validate.ts';
 import { compileLesson } from './lesson-compiler.ts';
@@ -88,6 +89,15 @@ for (const folder of courseFolders) {
   courseSummary.push(`${course.id} (${course.status}, ${course.lessons.length} lessons, ${quizCount} quiz questions)`);
 }
 
+// Free tools: tools.json + the synced copies in public/apps/ (npm run sync:tools).
+const toolsResult = validateTools(readJson('src/data/tools.json'));
+errors.push(...toolsResult.errors);
+for (const tool of toolsResult.items) {
+  if (!existsSync(join(root, 'public/apps', tool.file))) {
+    errors.push({ file: 'tools.json', path: `"${tool.id}" › file`, message: `public/apps/${tool.file} is missing — run "npm run sync:tools"` });
+  }
+}
+
 const verbose = process.argv.includes('--verbose');
 
 if (result.warnings.length > 0) {
@@ -108,6 +118,6 @@ if (errors.length > 0) {
 const published = result.books.filter((b) => b.status === 'published').length;
 console.log(
   `✔ Catalog OK — ${result.books.length} books (${published} published, ${result.books.length - published} coming soon), ` +
-    `${result.categories.length} categories, ${paths.items.length} learning paths, ${courses.items.length} video courses, ` +
+    `${result.categories.length} categories, ${paths.items.length} learning paths, ${courses.items.length} video courses, ${toolsResult.items.length} tools, ` +
     `${courseSummary.length} reading course(s)${courseSummary.length ? `: ${courseSummary.join('; ')}` : ''}.`,
 );

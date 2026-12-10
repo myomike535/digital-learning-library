@@ -1,0 +1,32 @@
+[
+  { "id": "english-tutor", "file": "EnglishTutor.html", "title": "English Tutor", "subtitle": "အင်္ဂလိပ်စာ လေ့ကျင့်ဖော်", "category": "english" },
+  { "id": "vocab-trainer", "file": "VocabTrainer.html", "title": "Vocabulary Trainer", "subtitle": "ဝေါဟာရ လေ့ကျင့်ခန်း", "category": "english" },
+  { "id": "pronunciation-lab", "file": "PronunciationLab.html", "title": "Pronunciation Lab", "subtitle": "အသံထွက် လေ့ကျင့်ခန်း", "category": "english" },
+  { "id": "graded-reading", "file": "GradedReading.html", "title": "Graded Reading", "subtitle": "အင်္ဂလိပ်စာ ဖတ်စာ", "category": "english" },
+  { "id": "sentence-patterns", "file": "SentencePatterns.html", "title": "English Core Sentence Patterns", "subtitle": "အခြေခံ ဝါကျပုံစံများ", "category": "english" },
+  { "id": "translator", "file": "Translator.html", "title": "Translator", "subtitle": "အင်္ဂလိပ် ⇄ မြန်မာ", "category": "english" },
+
+  { "id": "sql-formatter", "file": "SqlFormatter.html", "title": "SQL Formatter", "subtitle": null, "category": "developer" },
+  { "id": "regex-tester", "file": "RegexTester.html", "title": "Regex Tester", "subtitle": null, "category": "developer" },
+  { "id": "dev-toolbox", "file": "DevToolbox.html", "title": "Dev Toolbox", "subtitle": null, "category": "developer" },
+  { "id": "code-playground", "file": "CodePlayground.html", "title": "Code Playground", "subtitle": "စမ်းကွင်း", "category": "developer" },
+  { "id": "csv-toolkit", "file": "CSVToolkit.html", "title": "CSV Toolkit", "subtitle": "ဇယားကြည့်/ပြောင်း", "category": "developer" },
+  { "id": "markdown-editor", "file": "MarkdownEditor.html", "title": "Markdown Editor", "subtitle": "စာမူရေး", "category": "developer" },
+  { "id": "zawgyi-converter", "file": "ZawgyiConverter.html", "title": "Zawgyi ⇄ Unicode", "subtitle": "မြန်မာစာ ပြောင်းစက်", "category": "developer" },
+
+  { "id": "study-room", "file": "StudyRoom.html", "title": "Study Room", "subtitle": "Pomodoro & Flashcards", "category": "study" },
+  { "id": "qr-generator", "file": "QRGenerator.html", "title": "QR Generator", "subtitle": "QR ကုဒ်", "category": "study" },
+  { "id": "image-compressor", "file": "ImageCompressor.html", "title": "Image Compressor", "subtitle": "Batch Resize", "category": "study" },
+  { "id": "thumbnail-maker", "file": "ThumbnailMaker.html", "title": "Thumbnail Maker", "subtitle": "Cover Generator", "category": "study" },
+  { "id": "color-studio", "file": "ColorStudio.html", "title": "Color & Palette Studio", "subtitle": null, "category": "study" },
+  { "id": "whiteboard", "file": "Whiteboard.html", "title": "Whiteboard", "subtitle": "ရေးဆွဲစရာ", "category": "study" },
+
+  { "id": "chanting", "file": "Chanting.html", "title": "Chanting", "subtitle": "ဘုရားရှိခိုး", "category": "dhamma" },
+  { "id": "mala-counter", "file": "MalaCounter.html", "title": "Mala Counter", "subtitle": "ဓမ္မပုတီး - ပုတီးစိပ်", "category": "dhamma" },
+  { "id": "dhammapada", "file": "dhammapada.html", "title": "Dhammapada", "subtitle": "ဓမ္မပဒ", "category": "dhamma" },
+  { "id": "tipitaka", "file": "tipitaka.html", "title": "Tipiṭaka", "subtitle": "ပိဋကတ်သုံးပုံ", "category": "dhamma" },
+  { "id": "jataka-550", "file": "jataka550.html", "title": "550 Jataka Tales", "subtitle": "၅၅၀ ဇာတ်တော်", "category": "dhamma" },
+  { "id": "uposatha-calendar", "file": "UposathaCalendar.html", "title": "Uposatha Calendar", "subtitle": "ဥပုသ်ပြက္ခဒိန်", "category": "dhamma" },
+  { "id": "brahmavihara", "file": "Brahmavihara.html", "title": "Brahmavihara", "subtitle": "ဗြဟ္မစိုရ်တရား (၄) ပါး ပွားများခြင်း", "category": "dhamma" },
+  { "id": "meditation-timer", "file": "MeditationTimer.html", "title": "Meditation Timer", "subtitle": "ကမ္မဋ္ဌာန်း", "category": "dhamma" }
+]

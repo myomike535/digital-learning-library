@@ -12,6 +12,7 @@ const CoursesPage = lazy(() => import('./pages/CoursesPage'));
 const CourseOverviewPage = lazy(() => import('./pages/CourseOverviewPage'));
 const LessonPage = lazy(() => import('./pages/LessonPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 
 export function AppRoutes() {
   return (
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route path="courses" element={<CoursesPage />} />
         <Route path="courses/:courseId" element={<CourseOverviewPage />} />
         <Route path="courses/:courseId/:lessonId" element={<LessonPage />} />
+        <Route path="tools" element={<ToolsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -10,10 +10,11 @@
  */
 import type { Book, Category, Course, LearningPath } from '../types/book.ts';
 import type { ReadingCourse } from '../types/course.ts';
+import type { ToolApp } from '../types/tool.ts';
 import { CATEGORY_ICON_NAMES, isCategoryIconName } from './categoryIcons.ts';
 import { ALLOWED_LINK_HOSTS, isSafeExternalUrl } from './links.ts';
 
-export type CatalogFile = 'books.json' | 'categories.json' | 'learning-paths.json' | 'courses.json' | `content/courses/${string}`;
+export type CatalogFile = 'books.json' | 'categories.json' | 'learning-paths.json' | 'courses.json' | 'tools.json' | `content/courses/${string}`;
 
 export interface ValidationIssue {
   file: CatalogFile;
@@ -427,6 +428,32 @@ export function validateCourses(raw: unknown, bookIds: ReadonlySet<string>): Lis
     checkBookIdList(c.relatedBookIds, 'relatedBookIds', bookIds, 0, fail);
     if (!STATUSES.includes(c.status as string)) fail('status', `must be "published" or "coming-soon" (got ${show(c.status)})`);
     if (c.status === 'published' && c.url === null) fail('url', 'a published course needs a url (or set status to "coming-soon")');
+  });
+}
+
+/* ------------------- tools (src/data/tools.json → public/apps/) ------------------- */
+
+export const TOOL_KEYS = ['id', 'file', 'title', 'subtitle', 'category'] as const satisfies readonly (keyof ToolApp)[];
+export type ToolKeysAreComplete = AssertNever<Exclude<keyof ToolApp, (typeof TOOL_KEYS)[number]>>;
+export const TOOL_CATEGORIES = ['english', 'developer', 'study', 'dhamma'] as const;
+/** A plain file name in the Utilities.Tool root — no folders, no "..". */
+const TOOL_FILE = /^[A-Za-z0-9_-]+[.]html$/;
+
+export function validateTools(raw: unknown): ListValidationResult<ToolApp> {
+  const files = new Set<string>();
+  return validateList<ToolApp>('tools.json', raw, TOOL_KEYS, (t, fail) => {
+    if (typeof t.file !== 'string' || !TOOL_FILE.test(t.file) || t.file === 'index.html') {
+      fail('file', `must be an app file name like "SqlFormatter.html" (got ${show(t.file)})`);
+    } else if (files.has(t.file)) {
+      fail('file', `"${t.file}" is listed twice`);
+    } else {
+      files.add(t.file);
+    }
+    if (!isNonEmptyString(t.title)) fail('title', 'is required');
+    if (t.subtitle !== null && !isNonEmptyString(t.subtitle)) fail('subtitle', 'must be text or null');
+    if (!(TOOL_CATEGORIES as readonly unknown[]).includes(t.category)) {
+      fail('category', `must be ${TOOL_CATEGORIES.join(' | ')} (got ${show(t.category)})`);
+    }
   });
 }
 
