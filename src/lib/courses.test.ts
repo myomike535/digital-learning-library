@@ -137,3 +137,16 @@ describe('course progress store', () => {
     expect(getProgressState()).toEqual({});
   });
 });
+
+describe('python-oop course', () => {
+  it('is linked to the Python OOP handbook and compiles every lesson', async () => {
+    const course = getReadingCourse('python-oop')!;
+    expect(course.lessons).toHaveLength(12);
+    expect(getCoursesForBook('python-oop-concept-handbook').map((c) => c.id)).toEqual(['python-oop']);
+    for (const lesson of course.lessons) {
+      const compiled = await loadLesson(course.id, lesson.id)!;
+      expect(compiled.html, lesson.id).toContain('<figure class="code-block"');
+      expect(compiled.quiz.length, lesson.id).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

@@ -14,6 +14,8 @@ export const ALLOWED_LINK_HOSTS = [
   'facebook.com',
   'm.me',
   't.me',
+  // Official documentation linked from course lessons.
+  'docs.python.org',
 ] as const;
 
 function hostAllowed(hostname: string): boolean {

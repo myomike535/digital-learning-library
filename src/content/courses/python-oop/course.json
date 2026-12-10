@@ -1,0 +1,45 @@
+{
+  "id": "python-oop",
+  "title": "Python OOP Concepts",
+  "subtitle": "Beginner to Practical | Object-Oriented Programming with Python",
+  "description": {
+    "en": "Learn object-oriented programming the practical way: 12 short lessons with a real-world analogy, a runnable Python example and a try-it task each — ending with a small library project.",
+    "my": "OOP ကို လက်တွေ့ကျကျ လေ့လာပါ — lesson ၁၂ ခု၊ တစ်ခုချင်းစီမှာ နေ့စဉ်ဘဝ ဥပမာ၊ run လို့ရတဲ့ Python code နဲ့ Try it လေ့ကျင့်ခန်း ပါဝင်ပြီး Library project နဲ့ အဆုံးသတ်ပါတယ်။"
+  },
+  "level": "beginner",
+  "category": "oop",
+  "bookId": "python-oop-concept-handbook",
+  "status": "draft",
+  "outcomes": [
+    {
+      "en": "Think in objects: model a problem as data + behaviour",
+      "my": "ပြဿနာကို Data + Behavior ပါတဲ့ Object တွေအဖြစ် တွေးတတ်မယ်"
+    },
+    {
+      "en": "Write classes with __init__, self, attributes and methods",
+      "my": "__init__, self, attribute နဲ့ method ပါတဲ့ class တွေ ရေးတတ်မယ်"
+    },
+    {
+      "en": "Use encapsulation, abstraction, inheritance and polymorphism correctly",
+      "my": "Encapsulation, Abstraction, Inheritance, Polymorphism ကို မှန်မှန်ကန်ကန် သုံးတတ်မယ်"
+    },
+    {
+      "en": "Choose between inheritance and composition, and test behaviour with assert",
+      "my": "Inheritance နဲ့ Composition ကို ရွေးချယ်တတ်ပြီး assert နဲ့ test ရေးတတ်မယ်"
+    }
+  ],
+  "lessons": [
+    { "id": "01-think-in-objects", "title": "Think in Objects", "summary": "OOP organises a problem as objects that combine data and actions.", "summaryMy": "OOP ဆိုတာ ပြဿနာကို Data နဲ့ လုပ်ဆောင်ချက် ပေါင်းထားတဲ့ Object တွေအဖြစ် စဉ်းစားတာပါ။" },
+    { "id": "02-class-vs-object", "title": "Class vs Object", "summary": "A class is the blueprint; an object is one instance built from it.", "summaryMy": "Class က ပုံစံ (blueprint)၊ Object က အဲ့ပုံစံကနေ ဆောက်ထားတဲ့ instance တစ်ခုပါ။" },
+    { "id": "03-state-and-behavior", "title": "State and Behavior", "summary": "Attributes hold an object's data; methods are what it can do.", "summaryMy": "Attribute က Object ရဲ့ အချက်အလက်၊ Method က လုပ်ဆောင်ချက် ဖြစ်တယ်။" },
+    { "id": "04-init-and-self", "title": "__init__ and self", "summary": "__init__ sets up a new object's state; self points to the current object.", "summaryMy": "__init__ က instance အသစ်ရဲ့ state ကို စတင်သတ်မှတ်ပြီး self က လက်ရှိ instance ကို ညွှန်းတယ်။" },
+    { "id": "05-encapsulation", "title": "Encapsulation", "summary": "Control how an object's data may change — with rules inside its methods.", "summaryMy": "Data ကို မည်သို့ပြောင်းလဲနိုင်ကြောင်း စည်းမျဉ်းသတ်မှတ်ခြင်း။" },
+    { "id": "06-abstraction", "title": "Abstraction", "summary": "Show only the interface users need and hide the details behind it.", "summaryMy": "အသုံးပြုသူ လိုအပ်တဲ့ interface ကိုသာ ပြပြီး အတွင်းပိုင်းကို ဖုံးကွယ်ထားခြင်း။" },
+    { "id": "07-inheritance", "title": "Inheritance", "summary": "A class can reuse and extend another class's behaviour — for is-a relationships.", "summaryMy": "Class တစ်ခုက အခြား Class ရဲ့ behavior ကို ဆက်ခံပြီး တိုးချဲ့နိုင်တယ် — Is-a relationship အတွက်။" },
+    { "id": "08-polymorphism", "title": "Polymorphism", "summary": "One interface, different behaviour per object — even without inheritance in Python.", "summaryMy": "တူညီတဲ့ interface ကို သုံးပြီး Object အလိုက် behavior ကွဲပြားခြင်း။" },
+    { "id": "09-composition", "title": "Composition", "summary": "Build objects from other objects — a has-a relationship that is easy to swap.", "summaryMy": "Object တစ်ခုထဲမှာ အခြား Object ကို ထည့်သွင်းအသုံးပြုခြင်း — Has-a relationship။" },
+    { "id": "10-class-vs-instance-attributes", "title": "Class vs Instance Attributes", "summary": "Instance attributes belong to one object; class attributes are shared by all.", "summaryMy": "Instance attribute က Object တစ်ခုစီပိုင်ပြီး class attribute က အားလုံး မျှဝေထားတယ်။" },
+    { "id": "11-design-responsibilities", "title": "Design Responsibilities", "summary": "Give each class one clear job; split out what changes for different reasons.", "summaryMy": "Class တစ်ခုမှာ တာဝန်တစ်ခုတည်း ထားပြီး ပြောင်းလဲရတဲ့ အကြောင်းမတူရင် ခွဲထုတ်ပါ။" },
+    { "id": "12-library-project", "title": "Practical Project: Library", "summary": "Put it together: Book and Library classes, tested with assert — plus the OOP checklist.", "summaryMy": "Book နဲ့ Library class တွေကို assert နဲ့ test လုပ်ပြီး OOP checklist နဲ့ ပြန်လည်သုံးသပ်ပါ။" }
+  ]
+}

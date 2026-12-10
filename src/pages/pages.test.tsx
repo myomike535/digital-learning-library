@@ -50,7 +50,8 @@ describe('courses page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Courses' })).toBeInTheDocument();
     const reading = screen.getByRole('region', { name: 'Free reading courses' });
     expect(within(reading).getByRole('link', { name: 'SQL Fundamentals' })).toHaveAttribute('href', '/courses/sql-fundamentals');
-    expect(within(reading).getByText('Draft')).toBeInTheDocument(); // tests run with drafts visible
+    expect(within(reading).getByRole('link', { name: 'Python OOP Concepts' })).toHaveAttribute('href', '/courses/python-oop');
+    expect(within(reading).getAllByText('Draft')).toHaveLength(2); // tests run with drafts visible
     const video = screen.getByRole('region', { name: 'IT short video courses' });
     expect(within(video).getByText(/course list is coming soon/i)).toBeInTheDocument();
     expect(within(video).getByRole('link', { name: /follow on tiktok/i })).toHaveAttribute('href', site.social.tiktok);
