@@ -290,6 +290,12 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* Show code exactly as typed: no ligatures turning >= into ≥ or <> into ◇ (Cascadia Code, Fira Code…). */
+  .lesson-prose code,
+  .lesson-prose pre {
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0, 'liga' 0;
+  }
   .lesson-prose :not(pre) > code {
     font-family: var(--font-mono);
     font-size: 0.88em;

@@ -2,7 +2,22 @@ import { useId, useState } from 'react';
 import { CheckCircle2, ListChecks, RotateCcw, XCircle } from 'lucide-react';
 import type { QuizQuestion } from '../../types/course';
 import { cn } from '../../lib/cn';
+import { langOf } from '../../lib/lang';
 import { buttonClasses } from '../ui/buttonStyles';
+
+/** Quiz text is bilingual: "English line\nMyanmar line". Each line gets its own lang. */
+function Lines({ text, secondaryClassName }: { text: string; secondaryClassName?: string }) {
+  const lines = text.split('\n').filter((l) => l.trim());
+  return (
+    <span className="flex flex-col">
+      {lines.map((line, i) => (
+        <span key={i} lang={langOf(line)} className={i > 0 ? secondaryClassName : undefined}>
+          {line}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 interface QuizProps {
   questions: QuizQuestion[];
@@ -50,8 +65,9 @@ export function Quiz({ questions, bestScore, onScore }: QuizProps) {
           const isRight = chosen === question.answer;
           return (
             <fieldset key={qi} className="flex flex-col gap-2" disabled={checked}>
-              <legend lang="my" className="mb-2 font-semibold text-ink">
-                <span className="mr-1 text-accent-purple">{qi + 1}.</span> {question.q}
+              <legend className="mb-2 flex gap-1.5 font-semibold text-ink">
+                <span className="text-accent-purple">{qi + 1}.</span>
+                <Lines text={question.q} secondaryClassName="font-normal text-muted" />
               </legend>
               {question.options.map((option, oi) => {
                 const id = `${baseId}-${qi}-${oi}`;
@@ -61,7 +77,7 @@ export function Quiz({ questions, bestScore, onScore }: QuizProps) {
                   <label
                     key={oi}
                     htmlFor={id}
-                    lang="my"
+                    lang={langOf(option)}
                     className={cn(
                       'flex cursor-pointer items-start gap-3 rounded-xl border border-line px-4 py-3 text-sm text-ink motion-safe:transition-colors',
                       !checked && 'hover:border-accent-blue/40 hover:bg-surface-2 has-[:checked]:border-accent-blue has-[:checked]:bg-accent-blue/5',
@@ -89,9 +105,10 @@ export function Quiz({ questions, bestScore, onScore }: QuizProps) {
                 );
               })}
               {checked && (
-                <p lang="my" className={cn('text-sm', isRight ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>
-                  <strong>{isRight ? 'Correct.' : 'Not quite.'}</strong> {question.why}
-                </p>
+                <div className={cn('flex gap-1.5 text-sm', isRight ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>
+                  <strong className="shrink-0">{isRight ? 'Correct.' : 'Not quite.'}</strong>
+                  {question.why && <Lines text={question.why} />}
+                </div>
               )}
             </fieldset>
           );

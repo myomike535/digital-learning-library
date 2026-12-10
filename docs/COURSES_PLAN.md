@@ -1,6 +1,6 @@
 # Step 09 — Free online reading courses · Plan
 
-Status: **approved 07-Dec-2026** (all 4 items in §8). **Phase A done** on branch `courses`: engine + SQL Fundamentals lessons 01–02 (draft). Phase B (lessons 03–10) next.
+Status: **approved 07-Dec-2026** (all 4 items in §8). **Phase A + B done** on branch `courses`: engine + all 10 SQL Fundamentals lessons (draft), bilingual English + Myanmar (user request 10-Dec), every script verified on SQL Server 2019. Next: review on the preview link, then publish.
 
 ## Decisions already made (07-Dec-2026)
 

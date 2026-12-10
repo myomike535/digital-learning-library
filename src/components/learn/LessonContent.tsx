@@ -64,7 +64,8 @@ export function LessonContent({ html }: LessonContentProps) {
   return (
     <>
       {/* Click handling is delegated; every control inside is a real <button>/<a> with keyboard support. */}
-      <div lang="my" className="lesson-prose" onClick={handleClick} dangerouslySetInnerHTML={{ __html: html }} />
+      {/* Bilingual: English by default; Myanmar blocks carry lang="my" from the compiler. */}
+      <div lang="en" className="lesson-prose" onClick={handleClick} dangerouslySetInnerHTML={{ __html: html }} />
       <p role="status" className="sr-only">
         {announcement}
       </p>

@@ -23,7 +23,4 @@ export function getToolsByCategory(category: ToolCategory, list: readonly ToolAp
   return list.filter((t) => t.category === category);
 }
 
-/** True when the text contains Myanmar script (to set lang="my"). */
-export function isBurmese(text: string): boolean {
-  return /[က-႟]/.test(text);
-}
+export { isBurmese } from './lang';

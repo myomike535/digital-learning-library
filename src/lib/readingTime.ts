@@ -38,7 +38,10 @@ export function countLatinWords(text: string): number {
   return text.match(/[A-Za-z0-9][A-Za-z0-9'’_.-]*/g)?.length ?? 0;
 }
 
-/** Whole minutes, at least 1. Code blocks are counted by line, prose by word/syllable. */
+/**
+ * Whole minutes, at least 1. Code is counted by line. Lessons are bilingual (English + Myanmar) and a
+ * reader reads ONE of the two, so prose time is the longer of the two languages — not their sum.
+ */
 export function readingMinutes(markdown: string): number {
   let codeLines = 0;
   const prose = markdown.replace(FENCE, (block) => {
@@ -46,8 +49,10 @@ export function readingMinutes(markdown: string): number {
     return ' ';
   });
   const minutes =
-    countLatinWords(prose) / READING_RATES.latinWordsPerMinute +
-    countBurmeseSyllables(prose) / READING_RATES.burmeseSyllablesPerMinute +
+    Math.max(
+      countLatinWords(prose) / READING_RATES.latinWordsPerMinute,
+      countBurmeseSyllables(prose) / READING_RATES.burmeseSyllablesPerMinute,
+    ) +
     codeLines / READING_RATES.codeLinesPerMinute;
   return Math.max(1, Math.round(minutes));
 }

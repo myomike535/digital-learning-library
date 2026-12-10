@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { compileLesson, extractQuiz } from './lesson-compiler.ts';
+import { compileLesson, extractQuiz, markMyanmar } from './lesson-compiler.ts';
 
 const quiz = (json: string) => '\n```quiz\n' + json + '\n```\n';
 
@@ -119,5 +119,24 @@ describe('extractQuiz', () => {
     const one = '[{"q":"Q","options":["a","b"],"answer":0}]';
     extractQuiz(quiz(one) + quiz(one), errors);
     expect(errors[0]).toMatch(/only one/);
+  });
+});
+
+describe('markMyanmar', () => {
+  it('marks Myanmar paragraphs, list items and cells, and leaves English alone', () => {
+    const html = markMyanmar(
+      '<p>English text with one word ဥပမာ.</p><p>Database ကို နားလည်ပြီး SQL ဖြင့် ရှာဖွေပါ။</p>' +
+        '<li>Row နဲ့ Column တွေ ပါပါတယ်</li><li>Row and Column နဲ့</li><td>Yangon</td>',
+    );
+    expect(html).toBe(
+      '<p>English text with one word ဥပမာ.</p><p lang="my">Database ကို နားလည်ပြီး SQL ဖြင့် ရှာဖွေပါ။</p>' +
+        '<li lang="my">Row နဲ့ Column တွေ ပါပါတယ်</li><li>Row and Column နဲ့</li><td>Yangon</td>',
+    );
+  });
+
+  it('is applied by compileLesson', async () => {
+    const { lesson } = await compileLesson('English first.\n\nမြန်မာ စာပိုဒ်ပါ။\n');
+    expect(lesson.html).toContain('<p>English first.</p>');
+    expect(lesson.html).toContain('<p lang="my">မြန်မာ စာပိုဒ်ပါ။</p>');
   });
 });

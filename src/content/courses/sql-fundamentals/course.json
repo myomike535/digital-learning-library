@@ -11,21 +11,83 @@
   "bookId": "sql-complete-handbook",
   "status": "draft",
   "outcomes": [
-    "Database, Table, Row, Column နဲ့ SQL Server ဆိုတာ ဘာလဲ ရှင်းရှင်းလင်းလင်း နားလည်မယ်",
-    "Primary Key / Foreign Key ပါတဲ့ Table တွေ ကိုယ်တိုင် ဆောက်ပြီး Data ထည့်တတ်မယ်",
-    "SELECT, WHERE, ORDER BY, TOP, LIKE နဲ့ လိုချင်တဲ့ Data ကိုပဲ ရွေးထုတ်တတ်မယ်",
-    "COUNT, SUM, GROUP BY, HAVING နဲ့ JOIN သုံးပြီး Report ထုတ်တတ်မယ်"
+    {
+      "en": "Explain database, table, row, column and SQL Server in plain words",
+      "my": "Database, Table, Row, Column နဲ့ SQL Server ဆိုတာ ဘာလဲ ရှင်းရှင်းလင်းလင်း နားလည်မယ်"
+    },
+    {
+      "en": "Create related tables with primary and foreign keys, and insert data",
+      "my": "Primary Key / Foreign Key ပါတဲ့ Table တွေ ကိုယ်တိုင် ဆောက်ပြီး Data ထည့်တတ်မယ်"
+    },
+    {
+      "en": "Select, filter and sort exactly the rows you need",
+      "my": "SELECT, WHERE, ORDER BY, TOP, LIKE နဲ့ လိုချင်တဲ့ Data ကိုပဲ ရွေးထုတ်တတ်မယ်"
+    },
+    {
+      "en": "Summarise and join tables into a real report — and change data safely",
+      "my": "GROUP BY, HAVING, JOIN နဲ့ Report ထုတ်တတ်ပြီး Data ကို လုံခြုံစွာ ပြင်တတ်မယ်"
+    }
   ],
   "lessons": [
     {
       "id": "01-think-in-tables",
       "title": "Think in Tables",
-      "summary": "Database, Table, SQL နဲ့ SQL Server ဆိုတာ ဘာလဲ — course roadmap နဲ့ စတင်ပြင်ဆင်ရမယ့် tools များ။"
+      "summary": "What a database, table, SQL and SQL Server are — plus the course roadmap and the tools you need.",
+      "summaryMy": "Database, Table, SQL နဲ့ SQL Server ဆိုတာ ဘာလဲ — course roadmap နဲ့ စတင်ပြင်ဆင်ရမယ့် tools များ။"
     },
     {
       "id": "02-build-your-database",
       "title": "Build Your Database",
-      "summary": "Table ဆောက်ခြင်း၊ Data types နဲ့ Primary Key / Foreign Key — course တစ်ခုလုံးမှာ သုံးမယ့် sample database ကို ဖန်တီးမယ်။"
+      "summary": "Create tables with data types, primary keys and a foreign key — the sample database for the whole course.",
+      "summaryMy": "Table ဆောက်ခြင်း၊ Data types နဲ့ Primary Key / Foreign Key — course တစ်ခုလုံးမှာ သုံးမယ့် sample database ကို ဖန်တီးမယ်။"
+    },
+    {
+      "id": "03-select-where",
+      "title": "SELECT & WHERE",
+      "summary": "Retrieve only the data you need: choose columns with SELECT and filter rows with WHERE.",
+      "summaryMy": "SELECT ဖြင့် လိုအပ်သော Column များကို ရွေးပြီး WHERE ဖြင့် Row များကို စစ်ထုတ်ပါ။"
+    },
+    {
+      "id": "04-sort-filter-smarter",
+      "title": "Sort & Filter Smarter",
+      "summary": "ORDER BY, TOP, LIKE and IS NULL — sort results, limit rows, match patterns and find missing values.",
+      "summaryMy": "ORDER BY, TOP, LIKE နဲ့ IS NULL — အစဉ်လိုက်စီခြင်း၊ Row အရေအတွက် ကန့်သတ်ခြင်း၊ pattern ရှာခြင်း။"
+    },
+    {
+      "id": "05-summarize-with-sql",
+      "title": "Summarize with SQL",
+      "summary": "COUNT, SUM, AVG, MIN, MAX with GROUP BY and HAVING — turn many rows into totals.",
+      "summaryMy": "Aggregate Function များနဲ့ GROUP BY / HAVING — Row အများအပြားကို စုစုပေါင်း အဖြေအဖြစ် တွက်ချက်ပါ။"
+    },
+    {
+      "id": "06-join-tables",
+      "title": "JOIN Tables",
+      "summary": "INNER JOIN vs LEFT JOIN — combine customers with their orders, and find customers without orders.",
+      "summaryMy": "INNER JOIN နဲ့ LEFT JOIN — Customer နဲ့ Order ကို ပေါင်းစပ်ပြီး Order မရှိသေးသူကို ရှာပါ။"
+    },
+    {
+      "id": "07-subqueries-ctes",
+      "title": "Subqueries & CTEs",
+      "summary": "Break a complex query into smaller steps with a subquery or a CTE.",
+      "summaryMy": "ရှုပ်ထွေးသော Query ကို Subquery သို့မဟုတ် CTE ဖြင့် အဆင့်လိုက် ခွဲရေးပါ။"
+    },
+    {
+      "id": "08-modify-data-safely",
+      "title": "Modify Data Safely",
+      "summary": "INSERT, UPDATE, DELETE inside a transaction — practise changes you can roll back.",
+      "summaryMy": "INSERT, UPDATE, DELETE ကို Transaction အတွင်း လေ့ကျင့်ပြီး ROLLBACK ဖြင့် ပြန်ဖျက်ပါ။"
+    },
+    {
+      "id": "09-indexes-performance",
+      "title": "Indexes & Performance",
+      "summary": "Clustered vs nonclustered indexes, scan vs seek — and how to measure instead of guess.",
+      "summaryMy": "Clustered / Nonclustered Index၊ Scan နဲ့ Seek — ခန့်မှန်းမနေဘဲ တိုင်းတာပါ။"
+    },
+    {
+      "id": "10-mini-project-review",
+      "title": "Mini Project & Review",
+      "summary": "Build a customer sales report with everything you learned, then check your knowledge.",
+      "summaryMy": "သင်ယူခဲ့သမျှနဲ့ Customer Sales Report တစ်ခု ထုတ်ပြီး ပြန်လည် စစ်ဆေးပါ။"
     }
   ]
 }

@@ -153,9 +153,16 @@ function CourseOverview({ course }: { course: ReadingCourse }) {
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {course.outcomes.map((outcome) => (
-              <li key={outcome} lang="my" className="flex gap-3 rounded-2xl border border-line bg-surface p-4 text-ink">
+              <li key={outcome.en} className="flex gap-3 rounded-2xl border border-line bg-surface p-4 text-ink">
                 <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                {outcome}
+                <span className="flex flex-col gap-0.5">
+                  <span>{outcome.en}</span>
+                  {outcome.my && (
+                    <span lang="my" className="text-sm text-muted">
+                      {outcome.my}
+                    </span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

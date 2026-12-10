@@ -16,7 +16,7 @@
 import { Marked, type Tokens } from 'marked';
 import { createHighlighter, type BundledLanguage, type Highlighter } from 'shiki';
 import { isSafeExternalUrl } from '../src/lib/links.ts';
-import { readingMinutes } from '../src/lib/readingTime.ts';
+import { countBurmeseSyllables, countLatinWords, readingMinutes } from '../src/lib/readingTime.ts';
 import { escapeHtml } from '../src/lib/seo.ts';
 import type { CompiledLesson, LessonHeading, QuizQuestion } from '../src/types/course.ts';
 
@@ -162,6 +162,18 @@ export function extractQuiz(markdown: string, errors: string[]): { body: string;
   return { body, quiz };
 }
 
+/**
+ * Lessons are bilingual. Blocks written mainly in Myanmar get lang="my" (font + taller line height);
+ * the lesson itself is lang="en". Mixed lines count as Myanmar when Myanmar syllables ≥ English words.
+ */
+export function markMyanmar(html: string): string {
+  return html.replace(/<(p|li|td|th)>([\s\S]*?)<\/\1>/g, (whole, tag: string, inner: string) => {
+    const text = decodeEntities(inner);
+    const my = countBurmeseSyllables(text);
+    return my > 0 && my >= countLatinWords(text) ? `<${tag} lang="my">${inner}</${tag}>` : whole;
+  });
+}
+
 export interface CompileResult {
   lesson: CompiledLesson;
   /** Problems the author must fix. The build fails when this is not empty. */
@@ -240,7 +252,7 @@ export async function compileLesson(source: string): Promise<CompileResult> {
 
   const rendered = await marked.parse(body);
   // Wide tables scroll sideways on phones instead of breaking the layout.
-  const html = rendered
+  const html = markMyanmar(rendered)
     .replace(/<table>/g, '<div class="table-scroll" role="region" aria-label="Table" tabindex="0"><table>')
     .replace(/<\/table>/g, '</table></div>');
 

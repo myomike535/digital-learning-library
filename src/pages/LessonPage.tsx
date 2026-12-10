@@ -139,9 +139,12 @@ function LessonReader({ course, index, promise }: { course: ReadingCourse; index
                 Lesson {lessonNumber(index)} / {lessonNumber(total - 1)}
               </p>
               <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl">{ref.title}</h1>
-              <p lang="my" className="text-lg text-muted">
-                {ref.summary}
-              </p>
+              <p className="text-lg text-muted">{ref.summary}</p>
+              {ref.summaryMy && (
+                <p lang="my" className="-mt-2 text-muted">
+                  {ref.summaryMy}
+                </p>
+              )}
               <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
                 <li className="flex items-center gap-1.5">
                   <Clock aria-hidden="true" className="size-4" />

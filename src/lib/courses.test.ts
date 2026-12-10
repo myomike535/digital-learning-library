@@ -21,10 +21,10 @@ const valid = () => ({
   category: 'database',
   bookId: 'sql-complete-handbook',
   status: 'draft',
-  outcomes: ['one'],
+  outcomes: [{ en: 'one', my: null }],
   lessons: [
-    { id: '01-intro', title: 'Intro', summary: 'Start here' },
-    { id: '02-select', title: 'Select', summary: 'Read data' },
+    { id: '01-intro', title: 'Intro', summary: 'Start here', summaryMy: 'ဒီကစပါ' },
+    { id: '02-select', title: 'Select', summary: 'Read data', summaryMy: null },
   ],
 });
 
@@ -43,9 +43,12 @@ describe('validateReadingCourse', () => {
     ['bad level', { level: 'expert' }, /beginner \| intermediate \| advanced/],
     ['empty lessons', { lessons: [] }, /non-empty array/],
     ['English description required', { description: { en: null, my: 'x' } }, /description\.en/],
-    ['lesson out of order', { lessons: [{ id: '02-select', title: 'S', summary: 's' }] }, /lesson 1 must start with "01-"/],
-    ['bad lesson id', { lessons: [{ id: 'intro', title: 'I', summary: 's' }] }, /must look like "03-select-where"/],
-    ['lesson without summary', { lessons: [{ id: '01-intro', title: 'I', summary: '' }] }, /summary/],
+    ['lesson out of order', { lessons: [{ id: '02-select', title: 'S', summary: 's', summaryMy: null }] }, /lesson 1 must start with "01-"/],
+    ['bad lesson id', { lessons: [{ id: 'intro', title: 'I', summary: 's', summaryMy: null }] }, /must look like "03-select-where"/],
+    ['lesson without summary', { lessons: [{ id: '01-intro', title: 'I', summary: '', summaryMy: null }] }, /summary/],
+    ['empty Myanmar summary', { lessons: [{ id: '01-intro', title: 'I', summary: 's', summaryMy: ' ' }] }, /summaryMy/],
+    ['plain-text outcome', { outcomes: ['one'] }, /outcomes\[0\]: must be/],
+    ['outcome without English', { outcomes: [{ en: '', my: 'x' }] }, /outcomes\[0\]\.en/],
     ['unknown field', { price: 5 }, /unknown field/],
   ])('rejects %s', (_label, patch, message) => {
     const { course, errors } = validateReadingCourse({ ...valid(), ...patch }, 'sql-basics', refs);

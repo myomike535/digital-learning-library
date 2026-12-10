@@ -22,9 +22,9 @@ src/content/courses/
   "category": "database",
   "bookId": "sql-complete-handbook",
   "status": "draft",
-  "outcomes": ["What the learner can do after the course", "…"],
+  "outcomes": [{ "en": "What the learner can do after the course", "my": "မြန်မာလို (or null)" }],
   "lessons": [
-    { "id": "01-think-in-tables", "title": "Think in Tables", "summary": "One line for lists and search results." }
+    { "id": "01-think-in-tables", "title": "Think in Tables", "summary": "One line in English.", "summaryMy": "မြန်မာလို တစ်ကြောင်း (or null)" }
   ]
 }
 ```
@@ -40,7 +40,7 @@ src/content/courses/
 
 ## 2. Lesson Markdown
 
-Write the lesson in Burmese and keep technical terms and code in English. Start sections with `## `.
+Lessons are **bilingual**: write each idea in English first, then the same idea in Myanmar as its own paragraph. Keep technical terms and code in English. Paragraphs, list items and table cells written mainly in Myanmar get `lang="my"` automatically (Myanmar font and line height). Reading time counts one language, not both. Start sections with `## `.
 - **Do not** use a `# ` heading, because the lesson title comes from `course.json`.
 
 ````markdown
@@ -84,8 +84,8 @@ Put one `quiz` block at the end of the lesson. `answer` is the position of the c
 ```quiz
 [
   {
-    "q": "Primary Key ရဲ့ အလုပ်က ဘာလဲ?",
-    "options": ["Row တစ်ခုချင်းစီကို သီးသန့် သတ်မှတ်ပေးတယ်", "Table နှစ်ခုကို ပေါင်းပေးတယ်"],
+    "q": "What does a primary key do?\nPrimary Key ရဲ့ အလုပ်က ဘာလဲ?",
+    "options": ["Identifies each row uniquely", "Joins two tables"],
     "answer": 0,
     "why": "Short explanation shown after checking."
   }

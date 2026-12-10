@@ -45,3 +45,11 @@ describe('shouldShowDrafts', () => {
     expect(shouldShowDrafts({ SHOW_DRAFTS: '1' }, true)).toBe(true);
   });
 });
+
+describe('readingMinutes for bilingual lessons', () => {
+  it('counts the longer language, not both', () => {
+    const english = 'word '.repeat(READING_RATES.latinWordsPerMinute * 2); // 2 min
+    const myanmar = 'မာ'.repeat(READING_RATES.burmeseSyllablesPerMinute * 3); // 3 min
+    expect(readingMinutes(`${english}\n\n${myanmar}`)).toBe(3);
+  });
+});

@@ -477,7 +477,7 @@ export const READING_COURSE_KEYS = [
 ] as const satisfies readonly (keyof ReadingCourse)[];
 export type ReadingCourseKeysAreComplete = AssertNever<Exclude<keyof ReadingCourse, (typeof READING_COURSE_KEYS)[number]>>;
 
-const LESSON_KEYS = ['id', 'title', 'summary'];
+const LESSON_KEYS = ['id', 'title', 'summary', 'summaryMy'];
 /** "01-intro", "10-mini-project" — 2-digit number first so files sort in reading order. */
 export const LESSON_ID = /^[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COURSE_STATUSES = ['draft', 'published'];
@@ -513,7 +513,8 @@ export function validateReadingCourse(raw: unknown, folder: string, refs: Readin
     fail('bookId', `${show(raw.bookId)} is not a book id in books.json (use null if the course has no handbook)`);
   }
   if (!COURSE_STATUSES.includes(raw.status as string)) fail('status', `must be "draft" or "published" (got ${show(raw.status)})`);
-  if (!Array.isArray(raw.outcomes) || !raw.outcomes.every(isNonEmptyString)) fail('outcomes', 'must be an array of text');
+  if (!Array.isArray(raw.outcomes)) fail('outcomes', 'must be an array of { "en": text, "my": text|null }');
+  else raw.outcomes.forEach((o: unknown, i) => checkLocalized(o, `outcomes[${i}]`, true, fail));
 
   if (!Array.isArray(raw.lessons) || raw.lessons.length === 0) {
     fail('lessons', 'must be a non-empty array');
@@ -522,7 +523,7 @@ export function validateReadingCourse(raw: unknown, folder: string, refs: Readin
     raw.lessons.forEach((lesson: unknown, i) => {
       const at = `lessons[${i}]`;
       if (!isRecord(lesson)) {
-        fail(at, 'must be an object { id, title, summary }');
+        fail(at, 'must be an object { id, title, summary, summaryMy }');
         return;
       }
       for (const key of LESSON_KEYS) if (!(key in lesson)) fail(`${at} › ${key}`, 'missing field');
@@ -536,7 +537,8 @@ export function validateReadingCourse(raw: unknown, folder: string, refs: Readin
         if (!lesson.id.startsWith(`${expected}-`)) fail(`${at} › id`, `lesson ${i + 1} must start with "${expected}-" (got "${lesson.id}")`);
       }
       if (!isNonEmptyString(lesson.title)) fail(`${at} › title`, 'is required');
-      if (!isNonEmptyString(lesson.summary)) fail(`${at} › summary`, 'is required');
+      if (!isNonEmptyString(lesson.summary)) fail(`${at} › summary`, 'is required (English)');
+      if (lesson.summaryMy !== null && !isNonEmptyString(lesson.summaryMy)) fail(`${at} › summaryMy`, 'must be Myanmar text or null');
     });
   }
   return { course: errors.length ? null : (raw as unknown as ReadingCourse), errors };

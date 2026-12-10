@@ -10,8 +10,16 @@ export interface CourseLessonRef {
   /** Kebab-case, starts with the 2-digit lesson number, e.g. "03-select-where". File = `<id>.md`. */
   id: string;
   title: string;
-  /** One line shown in lesson lists and as the page description. */
+  /** One line in English — lesson lists and the page description. */
   summary: string;
+  /** The same line in Myanmar, or null. */
+  summaryMy: string | null;
+}
+
+/** Bilingual line: English is required, Myanmar optional. */
+export interface BilingualLine {
+  en: string;
+  my: string | null;
 }
 
 export interface ReadingCourse {
@@ -27,8 +35,8 @@ export interface ReadingCourse {
   bookId: string | null;
   /** "draft" = visible only in `npm run dev` and Vercel preview deployments. */
   status: ReadingCourseStatus;
-  /** What the learner can do after the course. */
-  outcomes: string[];
+  /** What the learner can do after the course (English + Myanmar). */
+  outcomes: BilingualLine[];
   lessons: CourseLessonRef[];
 }
 

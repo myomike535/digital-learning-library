@@ -46,9 +46,10 @@ export function LessonList({ course, done, currentId, variant = 'full', onNaviga
                   <span className="font-mono text-xs font-semibold text-accent-purple">{lessonNumber(i)}</span>
                   <span className={cn('text-ink', !compact && 'font-semibold')}>{lesson.title}</span>
                 </span>
-                {!compact && (
+                {!compact && <span className="text-sm text-muted">{lesson.summary}</span>}
+                {!compact && lesson.summaryMy && (
                   <span lang="my" className="text-sm text-muted">
-                    {lesson.summary}
+                    {lesson.summaryMy}
                   </span>
                 )}
               </span>
