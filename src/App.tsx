@@ -10,6 +10,7 @@ const BookDetailPage = lazy(() => import('./pages/BookDetailPage'));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
 const CoursesPage = lazy(() => import('./pages/CoursesPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 
 export function AppRoutes() {
   return (
@@ -20,6 +21,7 @@ export function AppRoutes() {
         <Route path="books/:slug" element={<BookDetailPage />} />
         <Route path="favorites" element={<FavoritesPage />} />
         <Route path="courses" element={<CoursesPage />} />
+        <Route path="tools" element={<ToolsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

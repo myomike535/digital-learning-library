@@ -47,6 +47,7 @@ const pages: Array<PageMeta & { sitemap: boolean; lastmod?: string | null }> = [
   { path: '/', title: null, description: defaultDescription, sitemap: true },
   { path: '/books', title: 'Library', description: 'Search and browse every handbook in the Myo’ Learning Lab digital library.', sitemap: true },
   { path: '/courses', title: 'Video courses', description: 'Short IT video courses from Myo’ Learning Lab.', sitemap: true },
+  { path: '/tools', title: 'Free tools', description: 'Free browser tools for learning English, coding, studying and Dhamma — no sign-up, your data stays on your device.', sitemap: true },
   { path: '/about', title: 'About', description: site.mission.en, sitemap: true },
   { path: '/favorites', title: 'Saved books', description: 'Books you saved in the Myo’ Learning Lab library.', noindex: true, sitemap: false },
   ...books.map((book) => {

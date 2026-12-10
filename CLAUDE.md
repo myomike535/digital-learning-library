@@ -42,6 +42,11 @@ npm reaches the registry through the local proxy `http://127.0.0.1:8118` (env `H
 - Never render a working download/open button for a missing or invalid URL.
 - The validator (`lib/validate.ts`) must stay strict; extend it when the `Book` interface changes.
 
+## Free tools (/tools)
+- Apps are copied from `D:SoftwareUtilities.Tool` by `npm run sync:tools` (scripts/sync-tools.ts) into **generated** `public/apps/` — never edit there; guide [docs/TOOLS.md](docs/TOOLS.md).
+- `src/data/tools.json` = the published list (validated). Never publish PasswordManager, lowCodeValidator, MiniERP, ExpenseTracker, ToDo, BackupRestore or API-key AI apps.
+- `/apps/*` has its own relaxed CSP in vercel.json (inline + eval for Vue); the rest of the site keeps the strict CSP — keep the `/((?!apps/).*)` split.
+
 ## Code conventions
 - TypeScript strict, no `any`; types in `src/types/`. Named exports; one component per file, `PascalCase.tsx`; hooks `useXxx.ts`.
 - Tailwind v4 is CSS-first: tokens in `src/index.css` under `@theme`; **no `tailwind.config.js`**. Dark mode via `@custom-variant dark` on the `dark` class.
